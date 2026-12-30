@@ -1,0 +1,8 @@
+# OpenAPI -> Dart (Dio + Freezed + json_serializable) code generation config.
+# Run from `app/`:
+#   dart run swagger_parser
+#   dart run build_runner build --delete-conflicting-outputs
+
+swagger_parser:
+  schema_path: ../contracts/openapi.json
+  output_directory: lib/gen/api

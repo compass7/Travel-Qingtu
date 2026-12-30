@@ -1,0 +1,13 @@
+<svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="custSky" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D4EEFE"/>
+      <stop offset="100%" stop-color="#F1F9FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="150" fill="url(#custSky)"/>
+  <circle cx="294" cy="42" r="22" fill="#FFFFFF" fill-opacity="0.78"/>
+  <path d="M-10 132 Q88 74 184 102 T370 92 L370 160 L-10 160 Z" fill="#7AC5F9" fill-opacity="0.38"/>
+  <path d="M-10 145 Q116 102 222 120 T370 112 L370 160 L-10 160 Z" fill="#38A3F1" fill-opacity="0.24"/>
+  <path d="M64 56 Q138 30 226 52" stroke="#38A3F1" stroke-width="1.6" stroke-dasharray="4 5" opacity="0.55"/>
+</svg>

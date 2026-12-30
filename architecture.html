@@ -1,0 +1,2739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>晴途 QingTu · 技术底座与系统架构全景图</title>
+  <style>
+    :root {
+      /* QingTu Glacier Light-Blue Palette (aligned with styles.css & TECH_SPEC.md) */
+      --blue-50: #F2F9FF;
+      --blue-100: #E2F2FE;
+      --blue-200: #BFE3FD;
+      --blue-300: #87CCFA;
+      --blue-400: #55B4F6;
+      --blue-500: #38A3F1;
+      --blue-600: #1F87D8;
+      --blue-700: #156CB3;
+
+      /* Surfaces & Neutrals */
+      --bg-canvas: #F5FAFE;
+      --bg-studio: #EAF3FA;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FBFE;
+      --surface-glass: rgba(255, 255, 255, 0.9);
+      --border-subtle: #DCEAF6;
+      --border-strong: #BFE3FD;
+
+      /* Ink */
+      --ink-primary: #152C42;
+      --ink-secondary: #5B748B;
+      --ink-tertiary: #88A0B6;
+
+      /* Semantic Accents (matching QingTu category palette) */
+      --sight-bg: #E7F5FF;
+      --sight-fg: #1C82D4;
+      --sight-bd: #BFE3FD;
+
+      --food-bg: #FFF5E8;
+      --food-fg: #C87114;
+      --food-bd: #F7D8B0;
+
+      --transit-bg: #EAF8F4;
+      --transit-fg: #138A72;
+      --transit-bd: #B6E7D9;
+
+      --stay-bg: #F1F0FF;
+      --stay-fg: #6457C9;
+      --stay-bd: #D6D2FA;
+
+      --danger-bg: #FFF1F1;
+      --danger-fg: #D94848;
+      --danger-bd: #F9C6C6;
+
+      /* Radii & Elevation */
+      --r-sm: 10px;
+      --r-md: 16px;
+      --r-lg: 22px;
+      --r-pill: 999px;
+
+      --shadow-sm: 0 4px 14px -6px rgba(31, 135, 216, 0.12), 0 1px 2px rgba(21, 44, 66, 0.04);
+      --shadow-md: 0 10px 28px -10px rgba(31, 135, 216, 0.16), 0 2px 6px rgba(21, 44, 66, 0.05);
+      --shadow-glow: 0 0 0 3px rgba(56, 163, 241, 0.22), 0 12px 30px -8px rgba(56, 163, 241, 0.28);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background:
+        radial-gradient(circle at 12% 4%, rgba(135, 204, 250, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(226, 242, 254, 0.55), transparent 40%),
+        linear-gradient(180deg, #F7FCFF 0%, #EEF6FC 52%, #E8F2FA 100%);
+    }
+
+    /* ================= Top Header ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(248, 252, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-inner {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 6px 14px rgba(56, 163, 241, 0.28));
+    }
+
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--r-pill);
+      background: var(--blue-100);
+      color: var(--blue-600);
+      border: 1px solid var(--blue-200);
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg-studio);
+      padding: 4px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink-primary);
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--blue-600);
+      box-shadow: 0 3px 10px -4px rgba(31, 135, 216, 0.25), 0 1px 2px rgba(21, 44, 66, 0.06);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border-subtle);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s var(--ease);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--blue-400);
+      color: var(--blue-600);
+      transform: translateY(-1px);
+    }
+
+    /* ================= Main Container ================= */
+    .container {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px 24px 56px;
+    }
+
+    .view-panel {
+      display: none;
+      animation: fadeSlide 0.28s var(--ease);
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= Toolbar & KPI Strip ================= */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-right: 4px;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border-subtle);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s var(--ease);
+    }
+
+    .filter-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--blue-300);
+      color: var(--blue-600);
+    }
+
+    .filter-pill.active {
+      background: var(--blue-500);
+      border-color: var(--blue-500);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -6px rgba(56, 163, 241, 0.55);
+    }
+
+    .hint-pill {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ================= Architecture Canvas & Bands ================= */
+    .arch-canvas {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .arch-band {
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-lg);
+      padding: 16px 18px 18px;
+      box-shadow: var(--shadow-sm);
+      transition: opacity 0.25s var(--ease), border-color 0.25s var(--ease);
+    }
+
+    .arch-band.band-server {
+      background: linear-gradient(180deg, rgba(242, 249, 255, 0.92) 0%, rgba(255, 255, 255, 0.92) 100%);
+      border-color: var(--blue-200);
+    }
+
+    .band-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .band-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .band-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--blue-100);
+      color: var(--blue-600);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .band-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .band-path {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--blue-600);
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .band-meta {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* Grids inside bands */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-split-eco {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 14px;
+    }
+
+    /* Interactive Component Card */
+    .node-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--r-md);
+      padding: 13px 14px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), opacity 0.25s var(--ease);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .node-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue-400);
+      box-shadow: var(--shadow-md);
+    }
+
+    .node-card.selected {
+      border-color: var(--blue-500);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .node-card.dimmed {
+      opacity: 0.24;
+      filter: grayscale(0.35);
+    }
+
+    .node-card.highlighted {
+      border-color: var(--blue-500);
+      box-shadow: 0 0 0 2px rgba(56, 163, 241, 0.18), var(--shadow-md);
+    }
+
+    .node-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .node-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .node-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--r-pill);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tag-blue { background: var(--sight-bg); color: var(--sight-fg); border: 1px solid var(--sight-bd); }
+    .tag-amber { background: var(--food-bg); color: var(--food-fg); border: 1px solid var(--food-bd); }
+    .tag-mint { background: var(--transit-bg); color: var(--transit-fg); border: 1px solid var(--transit-bd); }
+    .tag-violet { background: var(--stay-bg); color: var(--stay-fg); border: 1px solid var(--stay-bd); }
+    .tag-red { background: var(--danger-bg); color: var(--danger-fg); border: 1px solid var(--danger-bd); }
+
+    .node-desc {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+      padding-top: 2px;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-primary);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    /* FastAPI import-linter internal tiers */
+    .server-tiers {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tier-box {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px dashed var(--blue-200);
+      border-radius: 14px;
+      padding: 10px 12px 12px;
+    }
+
+    .tier-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue-700);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 8px;
+    }
+
+    .tier-rule {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    /* ================= Connector Rails (Crisp Animated SVG) ================= */
+    .connector-rail {
+      height: 54px;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
+
+    .connector-rail svg {
+      width: 100%;
+      height: 54px;
+      display: block;
+      overflow: visible;
+    }
+
+    .flow-line {
+      stroke: #9CCCF3;
+      stroke-width: 2;
+      fill: none;
+      transition: stroke 0.25s, stroke-width 0.25s, opacity 0.25s;
+    }
+
+    .flow-line.animated {
+      stroke-dasharray: 6 5;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    .flow-line.dimmed {
+      opacity: 0.16;
+    }
+
+    .flow-line.active-flow {
+      stroke: #38A3F1;
+      stroke-width: 2.8;
+      opacity: 1;
+    }
+
+    .flow-line.active-mint {
+      stroke: #138A72;
+      stroke-width: 2.8;
+      opacity: 1;
+    }
+
+    .flow-line.active-amber {
+      stroke: #C87114;
+      stroke-width: 2.8;
+      opacity: 1;
+    }
+
+    .flow-line.active-violet {
+      stroke: #6457C9;
+      stroke-width: 2.8;
+      opacity: 1;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -22; }
+    }
+
+    .rail-badges {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      pointer-events: none;
+      padding: 0 24px;
+    }
+
+    .proto-pill {
+      background: var(--surface);
+      border: 1px solid var(--blue-200);
+      color: var(--ink-primary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      box-shadow: 0 4px 12px -4px rgba(31, 135, 216, 0.2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s var(--ease);
+    }
+
+    .proto-pill.dimmed {
+      opacity: 0.22;
+    }
+
+    .proto-pill.highlighted {
+      border-color: var(--blue-500);
+      background: var(--blue-50);
+      color: var(--blue-700);
+      transform: scale(1.04);
+    }
+
+    .proto-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    /* ================= Section Cards (Views 2, 3, 4) ================= */
+    .section-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-sub {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .svg-frame {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-md);
+      padding: 14px;
+    }
+
+    .svg-frame svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* ================= Data Tables & Metric Grids ================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-md);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--blue-600);
+      margin: 4px 0 2px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-note {
+      font-size: 11px;
+      color: var(--ink-tertiary);
+    }
+
+    .clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .clean-table th {
+      text-align: left;
+      padding: 9px 12px;
+      background: var(--blue-50);
+      color: var(--ink-secondary);
+      font-weight: 700;
+      font-size: 11.5px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .clean-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--ink-primary);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    .clean-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .code-inline {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--blue-50);
+      color: var(--blue-700);
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--blue-100);
+    }
+
+    /* ================= Boundary Cards (View 3) ================= */
+    .gate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .gate-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .gate-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .gate-allow { background: var(--transit-bg); color: var(--transit-fg); }
+    .gate-deny { background: var(--danger-bg); color: var(--danger-fg); }
+
+    /* ================= Right Slide-Over Inspector Drawer ================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(21, 44, 66, 0.22);
+      backdrop-filter: blur(2px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s var(--ease);
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .inspector-drawer {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      width: 420px;
+      max-width: calc(100vw - 28px);
+      background: var(--surface);
+      border: 1px solid var(--blue-200);
+      border-radius: var(--r-lg);
+      box-shadow: 0 24px 60px -16px rgba(18, 56, 92, 0.28);
+      z-index: 70;
+      transform: translateX(calc(100% + 28px));
+      transition: transform 0.28s var(--ease);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .inspector-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: 18px 20px 14px;
+      background: linear-gradient(135deg, #F2F9FF 0%, #E7F4FE 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-top: 6px;
+    }
+
+    .drawer-path {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--blue-600);
+      margin-top: 4px;
+    }
+
+    .drawer-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--blue-200);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .drawer-close:hover {
+      color: var(--ink-primary);
+      border-color: var(--blue-400);
+    }
+
+    .drawer-body {
+      padding: 18px 20px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-sec-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .drawer-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ink-primary);
+    }
+
+    .drawer-list li {
+      margin-bottom: 5px;
+    }
+
+    .constraint-box {
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-primary);
+    }
+
+    /* ================= Footer ================= */
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-tertiary);
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* ================= Responsive ================= */
+    @media (max-width: 1100px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-split-eco { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rail-badges { flex-wrap: wrap; gap: 4px; padding: 4px; }
+      .connector-rail { height: 74px; }
+    }
+
+    @media print {
+      .topbar, .toolbar-row, .drawer-backdrop, .inspector-drawer { display: none !important; }
+      .view-panel { display: block !important; page-break-after: always; }
+      body { background: #FFFFFF; }
+      .arch-band, .section-card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Shared SVG Marker Definitions (always mounted so hidden tabs never break marker-end refs) -->
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#38A3F1"/>
+      </marker>
+      <marker id="arrMint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#138A72"/>
+      </marker>
+      <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#C87114"/>
+      </marker>
+      <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#6457C9"/>
+      </marker>
+      <marker id="fArrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#38A3F1"/>
+      </marker>
+      <marker id="fArrMint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#138A72"/>
+      </marker>
+      <marker id="fArrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#C87114"/>
+      </marker>
+    </defs>
+  </svg>
+
+  <!-- ================= Sticky Header ================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <!-- Official QingTu Bird SVG Logo -->
+        <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" aria-label="QingTu Logo">
+          <defs>
+            <linearGradient id="bgSky" x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#60BBFA"/>
+              <stop offset="55%" stop-color="#3BA6F3"/>
+              <stop offset="100%" stop-color="#2894E6"/>
+            </linearGradient>
+            <radialGradient id="skyGlow" cx="0.25" cy="0.18" r="0.72">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="120" height="120" rx="28" fill="url(#bgSky)"/>
+          <rect width="120" height="120" rx="28" fill="url(#skyGlow)"/>
+          <g stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 70 39 C 74 31, 84 30, 90 37 C 92 38.5, 94 39.5, 96 40 C 92 41, 88.5 43, 86.5 47 C 81.5 61, 72 74, 54 81 C 42 85, 32 85, 23 83"/>
+            <path d="M 26 21 C 36 31, 52 35, 64 41 C 74 47, 74 60, 64 64 C 48 67, 31 51, 26 21 Z"/>
+            <path d="M 62 50 C 57 61, 52 73, 46.5 82 C 43 88, 39 92, 35 95"/>
+          </g>
+        </svg>
+        <div>
+          <div class="brand-title">
+            晴途 QingTu · 技术底座与系统架构全景图
+            <span class="brand-badge">MVP v0.1 锁定架构</span>
+          </div>
+          <div class="brand-sub">Flutter 3.x · FastAPI Async · PostgreSQL 16 (PG-Only) · Multi-LLM / ASR / 高德 POI</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="架构视图切换">
+        <button class="nav-tab active" data-view="overview" role="tab" aria-selected="true">1. 全景系统架构</button>
+        <button class="nav-tab" data-view="flows" role="tab" aria-selected="false">2. AI 编排与实时链路</button>
+        <button class="nav-tab" data-view="data" role="tab" aria-selected="false">3. 数据底座与架构门禁</button>
+        <button class="nav-tab" data-view="deploy" role="tab" aria-selected="false">4. 部署拓扑与演进路线</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn-ghost" onclick="window.print()" title="打印或导出为 PDF">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          导出 / 打印
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: 全景系统架构 (Interactive System Architecture Blueprint)      -->
+    <!-- ===================================================================== -->
+    <section id="view-overview" class="view-panel active">
+      <div class="toolbar-row">
+        <div class="filter-group" role="group" aria-label="数据链路高亮筛选">
+          <span class="filter-label">链路聚焦：</span>
+          <button class="filter-pill active" data-flow="all"><span class="dot"></span>全部全景</button>
+          <button class="filter-pill" data-flow="sse"><span class="dot" style="color:#38A3F1"></span>行程并行生成 (SSE)</button>
+          <button class="filter-pill" data-flow="wss"><span class="dot" style="color:#138A72"></span>流式语音倾听 (WSS)</button>
+          <button class="filter-pill" data-flow="edit"><span class="dot" style="color:#C87114"></span>AI 追问局部改写</button>
+          <button class="filter-pill" data-flow="contract"><span class="dot" style="color:#6457C9"></span>契约驱动与门禁</button>
+        </div>
+        <div class="hint-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38A3F1" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          点击任意架构模块，查看详细技术规格与红线约束
+        </div>
+      </div>
+
+      <div class="arch-canvas">
+
+        <!-- BAND 1: Flutter Client -->
+        <div class="arch-band" data-band="client">
+          <div class="band-header">
+            <div class="band-title-wrap">
+              <span class="band-num">L1</span>
+              <span class="band-title">端侧交互与展示层 · Flutter 3.x / Dart 3（iOS 15+ &amp; Android 10+）</span>
+              <span class="band-path">app/lib/</span>
+            </div>
+            <span class="band-meta">Feature-First Clean Architecture · 零第三方密钥 · 浅蓝 Design Tokens</span>
+          </div>
+          <div class="grid-3">
+            <div class="node-card" data-node="ui-pages" data-flows="sse wss edit">
+              <div class="node-top">
+                <div class="node-name">8 个核心页面与路由 (GoRouter)</div>
+                <span class="node-tag tag-blue">presentation/</span>
+              </div>
+              <div class="node-desc">覆盖完整用户闭环：01 欢迎 · 02 首页 · 03 对话 · 04 语音 · 05 确认 · 06 规划 · 07 详情 · 08 路线预算总览。</div>
+              <div class="chip-list">
+                <span class="chip">go_router</span>
+                <span class="chip">QtColors</span>
+                <span class="chip">flutter_animate</span>
+                <span class="chip">Golden Tests</span>
+              </div>
+            </div>
+
+            <div class="node-card" data-node="riverpod-state" data-flows="sse wss edit contract">
+              <div class="node-top">
+                <div class="node-name">Riverpod 状态与领域层</div>
+                <span class="node-tag tag-violet">@riverpod</span>
+              </div>
+              <div class="node-desc">强制代码生成范式（Notifier / AsyncNotifier）；节点微调本地乐观更新 + 409 回滚；<code>domain/</code> 纯 Dart 零框架耦合。</div>
+              <div class="chip-list">
+                <span class="chip">flutter_riverpod</span>
+                <span class="chip">freezed</span>
+                <span class="chip">draftIntentProvider</span>
+                <span class="chip">tripDetailProvider</span>
+              </div>
+            </div>
+
+            <div class="node-card" data-node="client-io" data-flows="sse wss edit contract">
+              <div class="node-top">
+                <div class="node-name">网络协议、录音采集与自绘引擎</div>
+                <span class="node-tag tag-mint">core/ &amp; gen/</span>
+              </div>
+              <div class="node-desc">自动生成 <code>QingTuApiClient</code>；自研 <code>SseClient</code> 断线补偿；<code>record</code> PCM 16k 流式采集 + 13 柱声波；<code>CustomPainter</code> 自绘路线图。</div>
+              <div class="chip-list">
+                <span class="chip">dio</span>
+                <span class="chip">SseClient</span>
+                <span class="chip">web_socket_channel</span>
+                <span class="chip">record</span>
+                <span class="chip">secure_storage</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONNECTOR RAIL 1 -> 2 -->
+        <div class="connector-rail" aria-hidden="true">
+          <svg viewBox="0 0 1200 54" preserveAspectRatio="none">
+            <path class="flow-line animated" data-flows="sse edit" data-color="active-flow" d="M 220 2 L 220 50" marker-end="url(#arrBlue)"/>
+            <path class="flow-line animated" data-flows="sse" data-color="active-flow" d="M 520 2 L 520 50" marker-end="url(#arrBlue)"/>
+            <path class="flow-line animated" data-flows="wss" data-color="active-mint" d="M 800 2 L 800 50" marker-end="url(#arrMint)"/>
+            <path class="flow-line animated" data-flows="contract" data-color="active-violet" d="M 1040 50 L 1040 4" marker-end="url(#arrViolet)"/>
+          </svg>
+          <div class="rail-badges">
+            <span class="proto-pill" data-flows="sse edit"><span class="proto-dot" style="background:#38A3F1"></span>HTTPS REST /v1 · JWT · If-Match</span>
+            <span class="proto-pill" data-flows="sse"><span class="proto-dot" style="background:#38A3F1"></span>SSE 流 · Last-Event-ID 断线补偿</span>
+            <span class="proto-pill" data-flows="wss"><span class="proto-dot" style="background:#138A72"></span>WSS 音频流 · PCM 16kHz / 100ms</span>
+            <span class="proto-pill" data-flows="contract"><span class="proto-dot" style="background:#6457C9"></span>swagger_parser → lib/gen/api</span>
+          </div>
+        </div>
+
+        <!-- BAND 2: Edge Gateway & Contracts -->
+        <div class="arch-band" data-band="edge">
+          <div class="band-header">
+            <div class="band-title-wrap">
+              <span class="band-num">L2</span>
+              <span class="band-title">边缘接入网关与跨端契约单真相源</span>
+              <span class="band-path">Caddy/Nginx &amp; contracts/</span>
+            </div>
+            <span class="band-meta">全站 TLS 加密 · OpenAPI 3.1 + JSON Schema Draft 2020-12 强约束</span>
+          </div>
+          <div class="grid-3">
+            <div class="node-card" data-node="edge-gw" data-flows="sse wss edit">
+              <div class="node-top">
+                <div class="node-name">Caddy / Nginx 反向代理网关</div>
+                <span class="node-tag tag-blue">TLS Edge</span>
+              </div>
+              <div class="node-desc">统一域名 HTTPS/WSS 终结，禁止明文流量；承接 SSE 长连接与 WebSocket 升级转发，平滑蓝绿切流。</div>
+              <div class="chip-list">
+                <span class="chip">HTTPS / WSS</span>
+                <span class="chip">Zero-Downtime</span>
+                <span class="chip">ICP 备案域名</span>
+              </div>
+            </div>
+
+            <div class="node-card" data-node="contract-rest" data-flows="sse edit contract">
+              <div class="node-top">
+                <div class="node-name">REST 契约 · openapi.json</div>
+                <span class="node-tag tag-violet">Single Source</span>
+              </div>
+              <div class="node-desc">覆盖 20 条 `/v1` 路径（22 个 HTTP 操作）、统一 `ErrorEnvelope`、`Idempotency-Key` 与 `If-Match` 请求头定义。</div>
+              <div class="chip-list">
+                <span class="chip">OpenAPI 3.1</span>
+                <span class="chip">export_openapi.py</span>
+                <span class="chip">swagger_parser</span>
+              </div>
+            </div>
+
+            <div class="node-card" data-node="contract-rt" data-flows="sse wss contract">
+              <div class="node-top">
+                <div class="node-name">实时协议 · realtime-events.schema.json</div>
+                <span class="node-tag tag-mint">JSON Schema</span>
+              </div>
+              <div class="node-desc">严格定义 SSE 4 类事件（`stage`/`day_ready`/`done`/`error`）与 ASR WS 5 类帧，后端 `jsonschema` 单测强验收。</div>
+              <div class="chip-list">
+                <span class="chip">Draft 2020-12</span>
+                <span class="chip">SSE Events</span>
+                <span class="chip">ASR Frames</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONNECTOR RAIL 2 -> 3 -->
+        <div class="connector-rail" aria-hidden="true">
+          <svg viewBox="0 0 1200 54" preserveAspectRatio="none">
+            <path class="flow-line animated" data-flows="sse wss edit" data-color="active-flow" d="M 300 2 L 300 50" marker-end="url(#arrBlue)"/>
+            <path class="flow-line animated" data-flows="sse wss edit" data-color="active-mint" d="M 600 2 L 600 50" marker-end="url(#arrMint)"/>
+            <path class="flow-line animated" data-flows="contract" data-color="active-violet" d="M 900 50 L 900 4" marker-end="url(#arrViolet)"/>
+          </svg>
+          <div class="rail-badges">
+            <span class="proto-pill" data-flows="sse wss edit"><span class="proto-dot" style="background:#38A3F1"></span>ASGI 转发 · Uvicorn (2 Workers)</span>
+            <span class="proto-pill" data-flows="sse wss edit"><span class="proto-dot" style="background:#138A72"></span>request_id 注入 · JWT 鉴权 · slowapi 限流</span>
+            <span class="proto-pill" data-flows="contract"><span class="proto-dot" style="background:#6457C9"></span>FastAPI app.openapi() 确定性导出</span>
+          </div>
+        </div>
+
+        <!-- BAND 3: FastAPI Backend (import-linter 4 layers) -->
+        <div class="arch-band band-server" data-band="server">
+          <div class="band-header">
+            <div class="band-title-wrap">
+              <span class="band-num">L3</span>
+              <span class="band-title">服务端异步核心层 · Python 3.12 + FastAPI（无状态服务）</span>
+              <span class="band-path">server/app/</span>
+            </div>
+            <span class="band-meta">import-linter 机械强制：api → services → (providers | db) → domain</span>
+          </div>
+
+          <div class="server-tiers">
+            <!-- Tier 3A: API -->
+            <div class="tier-box">
+              <div class="tier-label">
+                <span>Tier 1 · 接口适配层 (app.api &amp; app.schemas)</span>
+                <span class="tier-rule">严禁直接 import app.db 或 app.providers · 统一通过 api/deps.py 依赖注入</span>
+              </div>
+              <div class="node-card" data-node="api-layer" data-flows="sse wss edit contract">
+                <div class="node-top">
+                  <div class="node-name">/v1 异步路由矩阵与横切拦截（auth · intent · trips · jobs · asr · events · me）</div>
+                  <span class="node-tag tag-blue">FastAPI + lifespan</span>
+                </div>
+                <div class="node-desc">仅承担参数校验（Pydantic v2）、JWT 15m/Refresh 30d 鉴权、<code>Idempotency-Key</code> 幂等、<code>If-Match</code> 乐观锁、<code>slowapi</code> IP 限流与全局异常统一映射为 <code>{"error":{"code","message"}}</code>。</div>
+                <div class="chip-list">
+                  <span class="chip">api/v1/*.py</span>
+                  <span class="chip">api/deps.py</span>
+                  <span class="chip">core/errors.py</span>
+                  <span class="chip">pyjwt + cryptography</span>
+                  <span class="chip">slowapi</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tier 3B: Services -->
+            <div class="tier-box">
+              <div class="tier-label">
+                <span>Tier 2 · 业务与 AI 编排层 (app.services)</span>
+                <span class="tier-rule">仅依赖 providers/*/base.py 抽象接口，与具体厂商完全解耦</span>
+              </div>
+              <div class="grid-4">
+                <div class="node-card" data-node="svc-intent" data-flows="wss sse">
+                  <div class="node-top">
+                    <div class="node-name">意图解析服务</div>
+                    <span class="node-tag tag-mint">IntentService</span>
+                  </div>
+                  <div class="node-desc">多轮对话与语音节流提取 8 维结构化需求；缺失目的地/天数必追问；内建规则解析器兜底。</div>
+                  <div class="chip-list">
+                    <span class="chip">LLM_FAST_MODEL</span>
+                    <span class="chip">超时 8s</span>
+                  </div>
+                </div>
+
+                <div class="node-card" data-node="svc-gen" data-flows="sse">
+                  <div class="node-top">
+                    <div class="node-name">行程并行生成流水线</div>
+                    <span class="node-tag tag-blue">GenerationPipeline</span>
+                  </div>
+                  <div class="node-desc">Outline → 并行分天 <code>Sem(5)</code> → POI 校验 → 交通耗时 → 预算结余；版本化 Prompt 与 <code>&lt;user_request&gt;</code> 隔离。</div>
+                  <div class="chip-list">
+                    <span class="chip">pipeline.py</span>
+                    <span class="chip">prompts.py</span>
+                    <span class="chip">verifier.py</span>
+                    <span class="chip">budget.py</span>
+                  </div>
+                </div>
+
+                <div class="node-card" data-node="svc-edit" data-flows="edit">
+                  <div class="node-top">
+                    <div class="node-name">AI 局部改写与行程 CRUD</div>
+                    <span class="node-tag tag-amber">EditService</span>
+                  </div>
+                  <div class="node-desc">Tool Calling 输出 5 类增量 <code>ops[]</code>；保护 <code>user_modified</code>；单事务调序、整天换灵感、<code>undo_token</code> 撤销。</div>
+                  <div class="chip-list">
+                    <span class="chip">当天最小上下文</span>
+                    <span class="chip">version + 1</span>
+                    <span class="chip">409 冲突检测</span>
+                  </div>
+                </div>
+
+                <div class="node-card" data-node="svc-asr-quota" data-flows="wss sse edit">
+                  <div class="node-top">
+                    <div class="node-name">ASR 实时代理与原子配额</div>
+                    <span class="node-tag tag-mint">AsrProxy &amp; Quota</span>
+                  </div>
+                  <div class="node-desc">WSS 纯内存转发（禁落盘、60s 上限、1 并发/用户）；PostgreSQL 原子 Upsert 控制各动作每日配额。</div>
+                  <div class="chip-list">
+                    <span class="chip">零音频存储</span>
+                    <span class="chip">ON CONFLICT</span>
+                    <span class="chip">429 QUOTA</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tier 3C: Providers, DB, Domain -->
+            <div class="tier-box">
+              <div class="tier-label">
+                <span>Tier 3 &amp; 4 · 外部抽象层 (app.providers) · 数据访问层 (app.db) · 纯领域模型层 (app.domain)</span>
+                <span class="tier-rule">domain 零外部依赖 · 每个 Provider 必备 deterministic fake.py</span>
+              </div>
+              <div class="grid-3">
+                <div class="node-card" data-node="prov-layer" data-flows="sse wss edit">
+                  <div class="node-top">
+                    <div class="node-name">第三方 Provider 抽象与韧性层</div>
+                    <span class="node-tag tag-amber">app.providers</span>
+                  </div>
+                  <div class="node-desc">统一封装超时、<code>tenacity</code> 指数退避重试、主备切换、高德 <code>Sem(8)</code> 限流与 <code>ai_calls</code> 用量采集。</div>
+                  <div class="chip-list">
+                    <span class="chip">llm/{qwen,deepseek,fake}</span>
+                    <span class="chip">asr/{aliyun,fake}</span>
+                    <span class="chip">maps/{amap,fake}</span>
+                  </div>
+                </div>
+
+                <div class="node-card" data-node="db-layer" data-flows="sse edit">
+                  <div class="node-top">
+                    <div class="node-name">异步 ORM 与迁移层</div>
+                    <span class="node-tag tag-blue">app.db</span>
+                  </div>
+                  <div class="node-desc">SQLAlchemy 2.0 async + <code>asyncpg</code> 驱动 + Alembic 迁移；并发协程强制独立 Session，杜绝会话共享竞争。</div>
+                  <div class="chip-list">
+                    <span class="chip">sqlalchemy[asyncio]</span>
+                    <span class="chip">asyncpg</span>
+                    <span class="chip">alembic</span>
+                  </div>
+                </div>
+
+                <div class="node-card" data-node="domain-layer" data-flows="sse wss edit contract">
+                  <div class="node-top">
+                    <div class="node-name">纯领域模型层 (Pydantic v2)</div>
+                    <span class="node-tag tag-violet">app.domain</span>
+                  </div>
+                  <div class="node-desc">Trip / Day / Node / Intent 唯一领域定义，同时服务于 LLM 结构化输出强校验与 API 契约，消除多份模型漂移。</div>
+                  <div class="chip-list">
+                    <span class="chip">Pydantic v2</span>
+                    <span class="chip">model_validate_json</span>
+                    <span class="chip">CNY int</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONNECTOR RAIL 3 -> 4 & 5 -->
+        <div class="connector-rail" aria-hidden="true">
+          <svg viewBox="0 0 1200 54" preserveAspectRatio="none">
+            <path class="flow-line animated" data-flows="sse wss edit" data-color="active-amber" d="M 180 2 L 180 50" marker-end="url(#arrAmber)"/>
+            <path class="flow-line animated" data-flows="wss" data-color="active-mint" d="M 410 2 L 410 50" marker-end="url(#arrMint)"/>
+            <path class="flow-line animated" data-flows="sse edit" data-color="active-flow" d="M 600 2 L 600 50" marker-end="url(#arrBlue)"/>
+            <path class="flow-line animated" data-flows="sse edit" data-color="active-flow" d="M 930 2 L 930 50" marker-end="url(#arrBlue)"/>
+          </svg>
+          <div class="rail-badges">
+            <span class="proto-pill" data-flows="sse wss edit"><span class="proto-dot" style="background:#C87114"></span>OpenAI 兼容协议 · 主备容灾</span>
+            <span class="proto-pill" data-flows="wss"><span class="proto-dot" style="background:#138A72"></span>WSS 实时音频转发</span>
+            <span class="proto-pill" data-flows="sse edit"><span class="proto-dot" style="background:#38A3F1"></span>httpx · Semaphore(8)</span>
+            <span class="proto-pill" data-flows="sse edit"><span class="proto-dot" style="background:#38A3F1"></span>asyncpg 连接池 · 事务 &amp; JSONB</span>
+          </div>
+        </div>
+
+        <!-- BAND 4 & 5: External Providers + PostgreSQL 16 -->
+        <div class="grid-split-eco">
+          <!-- Left: External Cloud & AI -->
+          <div class="arch-band" data-band="external">
+            <div class="band-header">
+              <div class="band-title-wrap">
+                <span class="band-num">L4</span>
+                <span class="band-title">外部 AI 与云生态（仅服务端直连）</span>
+              </div>
+              <span class="band-meta">可替换 · 可降级</span>
+            </div>
+            <div class="grid-3">
+              <div class="node-card" data-node="ext-llm" data-flows="sse wss edit">
+                <div class="node-top">
+                  <div class="node-name">大模型 API</div>
+                  <span class="node-tag tag-amber">主备切换</span>
+                </div>
+                <div class="node-desc">通义千问 DashScope（主）+ DeepSeek（备）；按任务分层调用快速模型与中大模型。</div>
+                <div class="chip-list">
+                  <span class="chip">DashScope</span>
+                  <span class="chip">DeepSeek</span>
+                </div>
+              </div>
+
+              <div class="node-card" data-node="ext-asr" data-flows="wss">
+                <div class="node-top">
+                  <div class="node-name">云端流式 ASR</div>
+                  <span class="node-tag tag-mint">首字 ≤1s</span>
+                </div>
+                <div class="node-desc">阿里云 / 火山引擎实时语音转写，针对中文普通话与常见地名优化；不可用时引导切文字。</div>
+                <div class="chip-list">
+                  <span class="chip">阿里云/火山</span>
+                  <span class="chip">PCM 16k</span>
+                </div>
+              </div>
+
+              <div class="node-card" data-node="ext-amap" data-flows="sse edit">
+                <div class="node-top">
+                  <div class="node-name">高德 Web 服务</div>
+                  <span class="node-tag tag-blue">防幻觉校验</span>
+                </div>
+                <div class="node-desc">POI 关键字校验、地理编码与步行/驾车/公交耗时；海外或故障时跳过并标 <code>verified=false</code>。</div>
+                <div class="chip-list">
+                  <span class="chip">POI 搜索</span>
+                  <span class="chip">路径规划</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: PostgreSQL 16 -->
+          <div class="arch-band" data-band="db">
+            <div class="band-header">
+              <div class="band-title-wrap">
+                <span class="band-num">L5</span>
+                <span class="band-title">数据持久化底座 · 托管 PostgreSQL 16</span>
+                <span class="band-path">MVP PG-Only</span>
+              </div>
+              <span class="band-meta">10 张核心表 · 无 Redis 依赖</span>
+            </div>
+            <div class="grid-2">
+              <div class="node-card" data-node="pg-core" data-flows="sse edit">
+                <div class="node-top">
+                  <div class="node-name">账号与核心行程域（5 表）</div>
+                  <span class="node-tag tag-blue">关系表 + JSONB</span>
+                </div>
+                <div class="node-desc">关系表保障节点单点原子编辑与事务重排；<code>alternatives</code> 存 JSONB；软删除支持 30 天内撤销恢复。</div>
+                <div class="chip-list">
+                  <span class="chip">users</span>
+                  <span class="chip">refresh_tokens</span>
+                  <span class="chip">trips</span>
+                  <span class="chip">trip_days</span>
+                  <span class="chip">trip_nodes</span>
+                </div>
+              </div>
+
+              <div class="node-card" data-node="pg-ops" data-flows="sse wss edit">
+                <div class="node-top">
+                  <div class="node-name">任务、计量、缓存与限额（5 表）</div>
+                  <span class="node-tag tag-mint">缓存 &amp; 原子计数</span>
+                </div>
+                <div class="node-desc">承载生成任务幂等状态、LLM 成本耗时明细、30 天高德 POI 缓存、原子日限额计数与产品埋点。</div>
+                <div class="chip-list">
+                  <span class="chip">generation_jobs</span>
+                  <span class="chip">ai_calls</span>
+                  <span class="chip">poi_cache</span>
+                  <span class="chip">usage_counters</span>
+                  <span class="chip">events</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:14px"></div>
+
+        <!-- BAND 6: Cross-Cutting Pillars -->
+        <div class="arch-band" data-band="cross">
+          <div class="band-header">
+            <div class="band-title-wrap">
+              <span class="band-num">L6</span>
+              <span class="band-title">横切工程底座 · 安全合规 · 可观测运维 · 多 Agent 治理门禁</span>
+            </div>
+            <span class="band-meta">贯穿研发、测试、部署与运行全生命周期</span>
+          </div>
+          <div class="grid-3">
+            <div class="node-card" data-node="cross-sec" data-flows="sse wss edit">
+              <div class="node-top">
+                <div class="node-name">安全、隐私与合规防线</div>
+                <span class="node-tag tag-red">Security</span>
+              </div>
+              <div class="node-desc">零客户端密钥；音频流内存转发零落盘；<code>&lt;user_request&gt;</code> 防提示注入；日志脱敏令牌与原话；<code>DELETE /v1/me</code> 一键注销。</div>
+              <div class="chip-list">
+                <span class="chip">JWT 15m / 30d</span>
+                <span class="chip">内容安全过滤</span>
+                <span class="chip">ICP &amp; 隐私合规</span>
+              </div>
+            </div>
+
+            <div class="node-card" data-node="cross-obs" data-flows="sse wss edit">
+              <div class="node-top">
+                <div class="node-name">可观测性、评测与 CI/CD</div>
+                <span class="node-tag tag-blue">Observability</span>
+              </div>
+              <div class="node-desc"><code>structlog</code> JSON + 双端 <code>Sentry</code> + <code>/healthz /readyz</code>；60 条 AI 评测集发版准入；GitHub Actions 自动化门禁与灰度发布。</div>
+              <div class="chip-list">
+                <span class="chip">structlog</span>
+                <span class="chip">Sentry</span>
+                <span class="chip">60 条 AI 评测集</span>
+                <span class="chip">GitHub Actions</span>
+              </div>
+            </div>
+
+            <div class="node-card" data-node="cross-gov" data-flows="contract">
+              <div class="node-top">
+                <div class="node-name">多 Agent 协作与硬校验门禁</div>
+                <span class="node-tag tag-violet">Governance</span>
+              </div>
+              <div class="node-desc">Monorepo 目录所有权隔离（<code>app/</code> vs <code>server/</code>）；3 层 <code>AGENTS.md</code> + 3 套 Skills；前后端机械化 Lint/类型/分层门禁。</div>
+              <div class="chip-list">
+                <span class="chip">very_good_analysis</span>
+                <span class="chip">riverpod_lint</span>
+                <span class="chip">ruff + mypy</span>
+                <span class="chip">import-linter</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: AI 编排与实时链路 (Core Flows & AI Pipelines)                 -->
+    <!-- ===================================================================== -->
+    <section id="view-flows" class="view-panel">
+
+      <!-- Flow 1: Trip Generation Pipeline -->
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">
+              <span class="node-tag tag-blue">核心链路 A</span>
+              行程并行生成流水线（REST + SSE 分阶段推送 · 目标 P90 ≤ 30s）
+            </div>
+            <div class="section-sub">POST /v1/trips/generate (Idempotency-Key) → 5 阶段编排 + 分天并行 Semaphore(5) + 高德 POI 防幻觉校验 + Last-Event-ID 断线回放</div>
+          </div>
+          <span class="band-path">server/app/services/generation/pipeline.py</span>
+        </div>
+
+        <div class="svg-frame">
+          <svg viewBox="0 0 1240 310" width="1240" height="310" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif">
+            <!-- Step 0: Client Submit -->
+            <rect x="14" y="54" width="166" height="114" rx="14" fill="#FFFFFF" stroke="#BFE3FD" stroke-width="1.6"/>
+            <rect x="14" y="54" width="166" height="28" rx="14" fill="#E7F5FF"/>
+            <text x="97" y="73" text-anchor="middle" font-size="12" font-weight="700" fill="#1C82D4">0. 提交生成任务</text>
+            <text x="26" y="102" font-size="11.5" font-weight="700" fill="#152C42">POST /v1/trips/generate</text>
+            <text x="26" y="121" font-size="11" fill="#5B748B">• 校验 Idempotency-Key</text>
+            <text x="26" y="138" font-size="11" fill="#5B748B">• 原子日限额 (≤5次/日)</text>
+            <text x="26" y="155" font-size="11" fill="#5B748B">• 返回 {job_id, trip_id}</text>
+
+            <path d="M 180 111 L 216 111" stroke="#38A3F1" stroke-width="2.2" marker-end="url(#fArrBlue)"/>
+
+            <!-- Step 1: Outline -->
+            <rect x="220" y="54" width="174" height="114" rx="14" fill="#FFFFFF" stroke="#BFE3FD" stroke-width="1.6"/>
+            <rect x="220" y="54" width="174" height="28" rx="14" fill="#FFF5E8"/>
+            <text x="307" y="73" text-anchor="middle" font-size="12" font-weight="700" fill="#C87114">① Outline 行程大纲</text>
+            <text x="232" y="102" font-size="11.5" font-weight="700" fill="#152C42">LLM_MAIN_MODEL (3-5s)</text>
+            <text x="232" y="121" font-size="11" fill="#5B748B">• 规划每天 theme/area/pace</text>
+            <text x="232" y="138" font-size="11" fill="#5B748B">• &lt;user_request&gt; 注入隔离</text>
+            <text x="232" y="155" font-size="11" fill="#1C82D4" font-weight="600">→ SSE: stage=outline</text>
+
+            <path d="M 394 111 L 430 111" stroke="#38A3F1" stroke-width="2.2" marker-end="url(#fArrBlue)"/>
+
+            <!-- Parallel Zone -->
+            <rect x="434" y="14" width="560" height="196" rx="18" fill="#F2F9FF" stroke="#55B4F6" stroke-width="1.6" stroke-dasharray="6 4"/>
+            <rect x="450" y="2" width="234" height="24" rx="12" fill="#38A3F1"/>
+            <text x="567" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">分天并行执行区 · asyncio.Semaphore(5)</text>
+
+            <!-- Step 2: Day Gen -->
+            <rect x="452" y="42" width="166" height="148" rx="13" fill="#FFFFFF" stroke="#BFE3FD" stroke-width="1.4"/>
+            <text x="535" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#C87114">② 分天节点生成</text>
+            <text x="464" y="85" font-size="11" fill="#152C42" font-weight="600">每天 1 次 LLM (超时 40s)</text>
+            <text x="464" y="104" font-size="10.8" fill="#5B748B">• 严格 JSON + 1-3 备选</text>
+            <text x="464" y="121" font-size="10.8" fill="#5B748B">• 遵守不早起等硬约束</text>
+            <text x="464" y="138" font-size="10.8" fill="#5B748B">• Pydantic 校验错误回灌</text>
+            <text x="464" y="154" font-size="10.8" fill="#D94848" font-weight="600">  最多重试 2 次 + 切 DeepSeek</text>
+            <text x="464" y="176" font-size="10.5" fill="#88A0B6">记录 ai_calls (version/tokens)</text>
+
+            <path d="M 618 116 L 642 116" stroke="#38A3F1" stroke-width="2" marker-end="url(#fArrBlue)"/>
+
+            <!-- Step 3: POI Verify -->
+            <rect x="646" y="42" width="162" height="148" rx="13" fill="#FFFFFF" stroke="#B6E7D9" stroke-width="1.4"/>
+            <text x="727" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#138A72">③ 高德 POI 校验</text>
+            <text x="658" y="85" font-size="11" fill="#152C42" font-weight="600">先查 poi_cache (TTL 30d)</text>
+            <text x="658" y="104" font-size="10.8" fill="#5B748B">• 未命中调高德 Sem(8)</text>
+            <text x="658" y="121" font-size="10.8" fill="#5B748B">• 命中写 poi_id / 经纬度</text>
+            <text x="658" y="138" font-size="10.8" fill="#5B748B">• 未命中自动换备选</text>
+            <text x="658" y="155" font-size="10.8" fill="#C87114" font-weight="600">• 降级/海外标 verified=false</text>
+            <text x="658" y="176" font-size="10.5" fill="#88A0B6">国内命中率门槛 ≥90%</text>
+
+            <path d="M 808 116 L 832 116" stroke="#138A72" stroke-width="2" marker-end="url(#fArrMint)"/>
+
+            <!-- Step 4: Transit & Persist -->
+            <rect x="836" y="42" width="144" height="148" rx="13" fill="#FFFFFF" stroke="#BFE3FD" stroke-width="1.4"/>
+            <text x="908" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#1C82D4">④ 交通与单天落库</text>
+            <text x="847" y="85" font-size="11" fill="#152C42" font-weight="600">相邻节点路径耗时</text>
+            <text x="847" y="104" font-size="10.8" fill="#5B748B">• 步行/驾车/公交</text>
+            <text x="847" y="121" font-size="10.8" fill="#5B748B">• 失败按直线估算</text>
+            <text x="847" y="138" font-size="10.8" fill="#5B748B">• 独立 Session 落库</text>
+            <text x="847" y="158" font-size="11" fill="#1C82D4" font-weight="700">→ SSE: day_ready(N)</text>
+            <text x="847" y="176" font-size="10.5" fill="#88A0B6">前端立即预览已完成天</text>
+
+            <path d="M 994 111 L 1030 111" stroke="#38A3F1" stroke-width="2.2" marker-end="url(#fArrBlue)"/>
+
+            <!-- Step 5: Budget & Done -->
+            <rect x="1034" y="54" width="190" height="114" rx="14" fill="#FFFFFF" stroke="#D6D2FA" stroke-width="1.6"/>
+            <rect x="1034" y="54" width="190" height="28" rx="14" fill="#F1F0FF"/>
+            <text x="1129" y="73" text-anchor="middle" font-size="12" font-weight="700" fill="#6457C9">⑤ 预算汇总与完成</text>
+            <text x="1046" y="102" font-size="11.5" font-weight="700" fill="#152C42">分类汇总 (CNY 整数元)</text>
+            <text x="1046" y="121" font-size="11" fill="#5B748B">• 计算与目标预算结余/超支</text>
+            <text x="1046" y="138" font-size="11" fill="#5B748B">• trip.status=ready</text>
+            <text x="1046" y="155" font-size="11" fill="#138A72" font-weight="700">→ SSE: stage=budget → done</text>
+
+            <!-- Bottom SSE Event Bus -->
+            <rect x="14" y="236" width="1210" height="58" rx="12" fill="#FFFFFF" stroke="#DCEAF6" stroke-width="1.4"/>
+            <rect x="26" y="248" width="144" height="34" rx="8" fill="#E7F5FF"/>
+            <text x="98" y="269" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C82D4">SSE 断线恢复通道</text>
+            <text x="188" y="262" font-size="11.5" font-weight="600" fill="#152C42">GET /v1/jobs/{id}/events（每条事件带递增 id）</text>
+            <text x="188" y="280" font-size="11" fill="#5B748B">弱网断线 → 客户端先调 GET /v1/jobs/{id} 补状态 → 携带 Last-Event-ID 重连 → 服务端从 PostgreSQL 回放已完成天，零状态丢失</text>
+            <path d="M 307 168 L 307 234" stroke="#87CCFA" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fArrBlue)"/>
+            <path d="M 908 190 L 908 234" stroke="#87CCFA" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fArrBlue)"/>
+            <path d="M 1129 168 L 1129 234" stroke="#87CCFA" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fArrBlue)"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Flow 2 & Flow 3 Side by Side -->
+      <div class="grid-2">
+        <!-- Flow 2: Streaming ASR -->
+        <div class="section-card" style="margin-bottom:0">
+          <div class="section-head">
+            <div>
+              <div class="section-title">
+                <span class="node-tag tag-mint">核心链路 B</span>
+                流式语音倾听与实时标签（首字 ≤ 1s）
+              </div>
+              <div class="section-sub">WSS /v1/asr/stream 纯内存零落盘转发 + 1.2s / 8 字智能节流解析</div>
+            </div>
+          </div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 580 320" width="580" height="320" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif">
+              <!-- Step 1 -->
+              <rect x="12" y="14" width="256" height="82" rx="12" fill="#FFFFFF" stroke="#B6E7D9" stroke-width="1.5"/>
+              <text x="26" y="36" font-size="12" font-weight="700" fill="#138A72">1. Flutter record 流式采集</text>
+              <text x="26" y="56" font-size="11" fill="#5B748B">• PCM 16kHz / 16bit / mono</text>
+              <text x="26" y="72" font-size="11" fill="#5B748B">• 本地振幅驱动 13 根声波柱（不靠服务端）</text>
+              <text x="26" y="88" font-size="10.5" fill="#152C42" font-weight="600">上行: {"type":"start"} → 100ms 帧 → stop</text>
+
+              <path d="M 268 55 L 306 55" stroke="#138A72" stroke-width="2" marker-end="url(#fArrMint)"/>
+
+              <!-- Step 2 -->
+              <rect x="310" y="14" width="258" height="82" rx="12" fill="#FFFFFF" stroke="#BFE3FD" stroke-width="1.5"/>
+              <text x="324" y="36" font-size="12" font-weight="700" fill="#1C82D4">2. FastAPI ASR 代理 (/v1/asr/stream)</text>
+              <text x="324" y="56" font-size="11" fill="#5B748B">• JWT 鉴权 · 单次 ≤ 60s · 1 并发/用户</text>
+              <text x="324" y="72" font-size="11" fill="#D94848" font-weight="600">• 严禁落盘，仅在内存中实时转发音频</text>
+              <text x="324" y="88" font-size="11" fill="#5B748B">• 日限额 30 次/用户（超限 error）</text>
+
+              <path d="M 439 96 L 439 124" stroke="#138A72" stroke-width="2" marker-end="url(#fArrMint)"/>
+
+              <!-- Step 3 -->
+              <rect x="310" y="128" width="258" height="72" rx="12" fill="#EAF8F4" stroke="#B6E7D9" stroke-width="1.5"/>
+              <text x="324" y="150" font-size="12" font-weight="700" fill="#138A72">3. 云端流式 ASR（阿里云 / 火山）</text>
+              <text x="324" y="170" font-size="11" fill="#152C42">下行实时帧：partial / final / error</text>
+              <text x="324" y="188" font-size="10.8" fill="#5B748B">不可用(503) → 引导一键切换文字对话</text>
+
+              <path d="M 310 164 L 272 164" stroke="#38A3F1" stroke-width="2" marker-end="url(#fArrBlue)"/>
+
+              <!-- Step 4 -->
+              <rect x="12" y="128" width="256" height="72" rx="12" fill="#FFFFFF" stroke="#BFE3FD" stroke-width="1.5"/>
+              <text x="26" y="150" font-size="12" font-weight="700" fill="#1C82D4">4. 客户端节流触发标签解析</text>
+              <text x="26" y="170" font-size="11" fill="#5B748B">• 停顿 ≥ 1.2s 或新增 ≥ 8 字触发</text>
+              <text x="26" y="188" font-size="11" fill="#5B748B">• 同段文本不重复调，节省 Token</text>
+
+              <path d="M 140 200 L 140 228" stroke="#C87114" stroke-width="2" marker-end="url(#fArrAmber)"/>
+
+              <!-- Step 5 -->
+              <rect x="12" y="232" width="556" height="74" rx="12" fill="#FFF5E8" stroke="#F7D8B0" stroke-width="1.5"/>
+              <text x="26" y="254" font-size="12" font-weight="700" fill="#C87114">5. POST /v1/intent/parse（快速小模型 LLM_FAST_MODEL · &lt;2s）</text>
+              <text x="26" y="274" font-size="11" fill="#152C42">增量返回目的地 / 天数 / 同行人 / 预算 / 节奏，语音页实时点亮标签 → 结束后可编辑转写进入 05 确认页</text>
+              <text x="26" y="293" font-size="10.8" fill="#5B748B">兜底机制：若小模型超时或失败，后端自动回退至原型迁移的规则解析器（提取天数/预算等基础字段）</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Flow 3: AI Local Edit -->
+        <div class="section-card" style="margin-bottom:0">
+          <div class="section-head">
+            <div>
+              <div class="section-title">
+                <span class="node-tag tag-amber">核心链路 C</span>
+                AI 追问局部改写（Tool Calling Ops · P90 ≤ 5s）
+              </div>
+              <div class="section-sub">POST /v1/trips/{id}/ai-edit · 最小上下文 + 保护用户改动 + 原子撤销</div>
+            </div>
+          </div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 580 320" width="580" height="320" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif">
+              <!-- Step 1 -->
+              <rect x="12" y="14" width="256" height="82" rx="12" fill="#FFFFFF" stroke="#F7D8B0" stroke-width="1.5"/>
+              <text x="26" y="36" font-size="12" font-weight="700" fill="#C87114">1. 构造最小上下文</text>
+              <text x="26" y="56" font-size="11" fill="#5B748B">• 仅携带「目标当天节点 + Trip 摘要」</text>
+              <text x="26" y="72" font-size="11" fill="#5B748B">• 附带 If-Match: &lt;trip.version&gt;</text>
+              <text x="26" y="88" font-size="10.5" fill="#152C42" font-weight="600">避免整份行程重写，Token 节省 ~75%</text>
+
+              <path d="M 268 55 L 306 55" stroke="#C87114" stroke-width="2" marker-end="url(#fArrAmber)"/>
+
+              <!-- Step 2 -->
+              <rect x="310" y="14" width="258" height="82" rx="12" fill="#FFFFFF" stroke="#F7D8B0" stroke-width="1.5"/>
+              <text x="324" y="36" font-size="12" font-weight="700" fill="#C87114">2. Tool Calling 输出增量 ops[]</text>
+              <text x="324" y="56" font-size="10.8" fill="#152C42" font-family="ui-monospace, monospace">add_node | replace_node | move_node</text>
+              <text x="324" y="72" font-size="10.8" fill="#152C42" font-family="ui-monospace, monospace">remove_node | update_node</text>
+              <text x="324" y="88" font-size="10.8" fill="#5B748B">日限额 30 次/用户（usage_counters）</text>
+
+              <path d="M 439 96 L 439 124" stroke="#38A3F1" stroke-width="2" marker-end="url(#fArrBlue)"/>
+
+              <!-- Step 3 -->
+              <rect x="310" y="128" width="258" height="74" rx="12" fill="#F1F0FF" stroke="#D6D2FA" stroke-width="1.5"/>
+              <text x="324" y="150" font-size="12" font-weight="700" fill="#6457C9">3. 业务规则守卫与 POI 校验</text>
+              <text x="324" y="170" font-size="11" fill="#152C42">• 保护 user_modified=true 节点免被覆盖</text>
+              <text x="324" y="188" font-size="11" fill="#5B748B">• 每天 ≥ 1 节点；新增/替换节点走高德校验</text>
+
+              <path d="M 310 165 L 272 165" stroke="#138A72" stroke-width="2" marker-end="url(#fArrMint)"/>
+
+              <!-- Step 4 -->
+              <rect x="12" y="128" width="256" height="74" rx="12" fill="#FFFFFF" stroke="#BFE3FD" stroke-width="1.5"/>
+              <text x="26" y="150" font-size="12" font-weight="700" fill="#1C82D4">4. 单事务落库与乐观锁递增</text>
+              <text x="26" y="170" font-size="11" fill="#5B748B">• 校验 version 一致（不一致 → 409）</text>
+              <text x="26" y="188" font-size="11" fill="#5B748B">• trip.version + 1 · 返回最新当天 + undo_token</text>
+
+              <path d="M 140 202 L 140 228" stroke="#138A72" stroke-width="2" marker-end="url(#fArrMint)"/>
+
+              <!-- Step 5 -->
+              <rect x="12" y="232" width="556" height="74" rx="12" fill="#EAF8F4" stroke="#B6E7D9" stroke-width="1.5"/>
+              <text x="26" y="254" font-size="12" font-weight="700" fill="#138A72">5. 客户端局部刷新与一键撤销闭环</text>
+              <text x="26" y="274" font-size="11" fill="#152C42">tripDetailProvider 精准更新当日时间轴并弹出撤销提示 → 点击撤销调用 POST /v1/trips/{id}/undo</text>
+              <text x="26" y="293" font-size="10.8" fill="#5B748B">手动微调（替换/调序/改备注）则采用本地乐观更新，失败自动回滚并提示</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: 数据底座与架构门禁 (Data Model, Boundaries & Contracts)       -->
+    <!-- ===================================================================== -->
+    <section id="view-data" class="view-panel">
+
+      <!-- PostgreSQL 16 ER Model -->
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">
+              <span class="node-tag tag-blue">PostgreSQL 16 · PG-Only MVP</span>
+              10 张核心表实体关系与并发一致性设计
+            </div>
+            <div class="section-sub">核心行程结构关系化（支持单点原子修改与事务调序），备选/POI 缓存/埋点 JSONB 化；主键全 UUID v4，金额全整数人民币（CNY 元）</div>
+          </div>
+          <span class="band-path">TECH_SPEC.md §8</span>
+        </div>
+
+        <div class="svg-frame">
+          <svg viewBox="0 0 1240 340" width="1240" height="340" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif">
+            <!-- Connectors -->
+            <path d="M 210 78 L 266 78" stroke="#87CCFA" stroke-width="2" fill="none"/>
+            <path d="M 110 138 L 110 210 L 266 210" stroke="#87CCFA" stroke-width="2" fill="none"/>
+            <path d="M 210 108 L 238 108 L 238 164 L 542 164 L 542 138" stroke="#B6E7D9" stroke-width="1.8" stroke-dasharray="4 3" fill="none"/>
+            <path d="M 476 78 L 530 78" stroke="#38A3F1" stroke-width="2.2" fill="none"/>
+            <path d="M 732 78 L 786 78" stroke="#38A3F1" stroke-width="2.2" fill="none"/>
+            <path d="M 370 154 L 370 212" stroke="#87CCFA" stroke-width="2" fill="none"/>
+            <path d="M 476 254 L 530 254" stroke="#F7D8B0" stroke-width="2" fill="none"/>
+
+            <!-- Table: users -->
+            <rect x="14" y="18" width="196" height="120" rx="12" fill="#FFFFFF" stroke="#55B4F6" stroke-width="1.6"/>
+            <rect x="14" y="18" width="196" height="28" rx="12" fill="#E7F5FF"/>
+            <text x="26" y="37" font-size="12" font-weight="700" fill="#1C82D4">users</text>
+            <text x="198" y="37" text-anchor="end" font-size="10" fill="#5B748B">身份域</text>
+            <text x="26" y="64" font-size="11" fill="#152C42">PK  id (uuid)</text>
+            <text x="26" y="82" font-size="11" fill="#5B748B">UK  device_id (匿名设备)</text>
+            <text x="26" y="100" font-size="11" fill="#5B748B">UK  phone (v1.1 预留)</text>
+            <text x="26" y="118" font-size="11" fill="#5B748B">    deleted_at (注销)</text>
+
+            <!-- Table: refresh_tokens -->
+            <rect x="14" y="184" width="196" height="106" rx="12" fill="#FFFFFF" stroke="#BFE3FD" stroke-width="1.4"/>
+            <rect x="14" y="184" width="196" height="26" rx="12" fill="#F2F9FF"/>
+            <text x="26" y="202" font-size="12" font-weight="700" fill="#152C42">refresh_tokens</text>
+            <text x="26" y="228" font-size="11" fill="#5B748B">FK  user_id → users</text>
+            <text x="26" y="246" font-size="11" fill="#5B748B">    token_hash (30天轮换)</text>
+            <text x="26" y="264" font-size="11" fill="#5B748B">    expires_at / revoked_at</text>
+
+            <!-- Table: trips -->
+            <rect x="266" y="18" width="210" height="136" rx="12" fill="#FFFFFF" stroke="#38A3F1" stroke-width="1.8"/>
+            <rect x="266" y="18" width="210" height="28" rx="12" fill="#38A3F1"/>
+            <text x="278" y="37" font-size="12" font-weight="700" fill="#FFFFFF">trips（行程主表）</text>
+            <text x="278" y="64" font-size="11" fill="#152C42">PK id · FK user_id</text>
+            <text x="278" y="82" font-size="11" fill="#5B748B">destination · days_count(1..10)</text>
+            <text x="278" y="100" font-size="11" fill="#5B748B">budget (int 元) · styles/constraints[]</text>
+            <text x="278" y="118" font-size="11" fill="#1C82D4" font-weight="600">version (If-Match 乐观锁)</text>
+            <text x="278" y="136" font-size="11" fill="#5B748B">deleted_at (软删除 + 部分索引)</text>
+
+            <!-- Table: trip_days -->
+            <rect x="530" y="18" width="202" height="120" rx="12" fill="#FFFFFF" stroke="#55B4F6" stroke-width="1.6"/>
+            <rect x="530" y="18" width="202" height="28" rx="12" fill="#E7F5FF"/>
+            <text x="542" y="37" font-size="12" font-weight="700" fill="#1C82D4">trip_days</text>
+            <text x="542" y="64" font-size="11" fill="#152C42">PK id · FK trip_id (CASCADE)</text>
+            <text x="542" y="82" font-size="11" fill="#5B748B">UK (trip_id, day_num)</text>
+            <text x="542" y="100" font-size="11" fill="#5B748B">title · pace_note</text>
+            <text x="542" y="118" font-size="11" fill="#5B748B">distance_note</text>
+
+            <!-- Table: trip_nodes -->
+            <rect x="786" y="18" width="228" height="148" rx="12" fill="#FFFFFF" stroke="#55B4F6" stroke-width="1.6"/>
+            <rect x="786" y="18" width="228" height="28" rx="12" fill="#E7F5FF"/>
+            <text x="798" y="37" font-size="12" font-weight="700" fill="#1C82D4">trip_nodes（日程节点）</text>
+            <text x="798" y="64" font-size="11" fill="#152C42">PK id · FK day_id · start_time</text>
+            <text x="798" y="82" font-size="11" fill="#1C82D4" font-weight="600">UK (day_id, position) DEFERRABLE</text>
+            <text x="798" y="100" font-size="11" fill="#5B748B">category(sight|food|transit|stay)</text>
+            <text x="798" y="118" font-size="11" fill="#5B748B">cost(int) · poi_id · lat/lng · verified</text>
+            <text x="798" y="136" font-size="11" fill="#6457C9" font-weight="600">user_modified · alternatives (JSONB)</text>
+
+            <!-- Table: generation_jobs -->
+            <rect x="266" y="212" width="210" height="114" rx="12" fill="#FFFFFF" stroke="#F7D8B0" stroke-width="1.5"/>
+            <rect x="266" y="212" width="210" height="26" rx="12" fill="#FFF5E8"/>
+            <text x="278" y="230" font-size="12" font-weight="700" fill="#C87114">generation_jobs</text>
+            <text x="278" y="256" font-size="11" fill="#152C42">PK id · FK trip_id · FK user_id</text>
+            <text x="278" y="274" font-size="11" fill="#C87114" font-weight="600">UK (user_id, idempotency_key)</text>
+            <text x="278" y="292" font-size="11" fill="#5B748B">status · stage · prompt_version</text>
+            <text x="278" y="310" font-size="11" fill="#5B748B">error_code · started/finished_at</text>
+
+            <!-- Table: ai_calls -->
+            <rect x="530" y="212" width="202" height="114" rx="12" fill="#FFFFFF" stroke="#F7D8B0" stroke-width="1.5"/>
+            <rect x="530" y="212" width="202" height="26" rx="12" fill="#FFF5E8"/>
+            <text x="542" y="230" font-size="12" font-weight="700" fill="#C87114">ai_calls（成本与质量明细）</text>
+            <text x="542" y="256" font-size="11" fill="#152C42">PK id (bigserial) · FK job_id</text>
+            <text x="542" y="274" font-size="11" fill="#5B748B">kind · provider · model · version</text>
+            <text x="542" y="292" font-size="11" fill="#5B748B">in/out_tokens · latency_ms</text>
+            <text x="542" y="310" font-size="11" fill="#5B748B">retries · ok（不存用户原话）</text>
+
+            <!-- Table: poi_cache -->
+            <rect x="786" y="212" width="204" height="114" rx="12" fill="#FFFFFF" stroke="#B6E7D9" stroke-width="1.5"/>
+            <rect x="786" y="212" width="204" height="26" rx="12" fill="#EAF8F4"/>
+            <text x="798" y="230" font-size="12" font-weight="700" fill="#138A72">poi_cache（高德缓存）</text>
+            <text x="798" y="256" font-size="11" fill="#152C42">PK (city, query)</text>
+            <text x="798" y="274" font-size="11" fill="#5B748B">payload (JSONB)</text>
+            <text x="798" y="292" font-size="11" fill="#138A72" font-weight="600">expires_at (TTL 30 天)</text>
+            <text x="798" y="310" font-size="11" fill="#5B748B">大幅降低高德配额与生成耗时</text>
+
+            <!-- Table: usage_counters & events (Right column stacked) -->
+            <rect x="1032" y="18" width="194" height="148" rx="12" fill="#FFFFFF" stroke="#B6E7D9" stroke-width="1.5"/>
+            <rect x="1032" y="18" width="194" height="28" rx="12" fill="#EAF8F4"/>
+            <text x="1044" y="37" font-size="12" font-weight="700" fill="#138A72">usage_counters</text>
+            <text x="1044" y="64" font-size="11" fill="#152C42">PK (user_id, day, kind)</text>
+            <text x="1044" y="82" font-size="11" fill="#5B748B">kind: generate/ai_edit/intent</text>
+            <text x="1044" y="100" font-size="11" fill="#138A72" font-weight="600">原子 ON CONFLICT +1</text>
+            <text x="1044" y="120" font-size="10.5" fill="#5B748B">替代 Redis 实现零竞态</text>
+            <text x="1044" y="138" font-size="10.5" fill="#5B748B">每用户每日严格限额控制</text>
+
+            <rect x="1032" y="212" width="194" height="114" rx="12" fill="#FFFFFF" stroke="#D6D2FA" stroke-width="1.5"/>
+            <rect x="1032" y="212" width="194" height="26" rx="12" fill="#F1F0FF"/>
+            <text x="1044" y="230" font-size="12" font-weight="700" fill="#6457C9">events（埋点事件）</text>
+            <text x="1044" y="256" font-size="11" fill="#152C42">PK id (bigserial) · user_id</text>
+            <text x="1044" y="274" font-size="11" fill="#5B748B">name · props (JSONB)</text>
+            <text x="1044" y="292" font-size="11" fill="#5B748B">POST /v1/events 批量上报</text>
+            <text x="1044" y="310" font-size="11" fill="#5B748B">仅存元数据，预留 SDK 接口</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Dual-Side Layer Boundaries -->
+      <div class="grid-2" style="margin-bottom:18px">
+        <!-- Frontend Boundaries -->
+        <div class="section-card" style="margin-bottom:0">
+          <div class="section-head">
+            <div>
+              <div class="section-title">
+                <span class="node-tag tag-blue">前端硬门禁</span>
+                Flutter Feature-First 分层边界
+              </div>
+              <div class="section-sub">very_good_analysis + riverpod_lint + custom_lint + Dart strict 模式</div>
+            </div>
+            <span class="band-path">app/analysis_options.yaml</span>
+          </div>
+          <div class="gate-list">
+            <div class="gate-item">
+              <span class="gate-badge gate-allow">允许</span>
+              <div><strong>单向洁净依赖</strong>：<code>presentation/</code> 仅依赖 <code>domain/</code> 与 <code>@riverpod</code> Provider；<code>data/</code> 实现 <code>domain/</code> 仓储接口。</div>
+            </div>
+            <div class="gate-item">
+              <span class="gate-badge gate-deny">禁止</span>
+              <div><strong>UI 直调网络</strong>：<code>presentation/</code> 严禁直接调用 <code>Dio</code> 或导入 <code>data/</code> 具体实现；<code>domain/</code> 严禁导入 Flutter UI 或 Dio。</div>
+            </div>
+            <div class="gate-item">
+              <span class="gate-badge gate-deny">禁止</span>
+              <div><strong>核心反向耦合</strong>：<code>core/</code> 严禁反向导入 <code>features/</code>；严禁手改 <code>lib/gen/</code> 自动生成代码。</div>
+            </div>
+            <div class="gate-item">
+              <span class="gate-badge gate-allow">强制</span>
+              <div><strong>Riverpod 现代范式</strong>：强制 <code>@riverpod</code> 代码生成，禁旧式 <code>StateNotifier</code>；异步 <code>await</code> 后必检 <code>ref.mounted</code> / <code>context.mounted</code>。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Backend Boundaries -->
+        <div class="section-card" style="margin-bottom:0">
+          <div class="section-head">
+            <div>
+              <div class="section-title">
+                <span class="node-tag tag-violet">后端硬门禁</span>
+                FastAPI import-linter 4 条架构契约
+              </div>
+              <div class="section-sub">ruff (ASYNC/FAST/S) + mypy --strict + pydantic.mypy + import-linter</div>
+            </div>
+            <span class="band-path">server/pyproject.toml</span>
+          </div>
+          <div class="gate-list">
+            <div class="gate-item">
+              <span class="gate-badge gate-allow">契约 1</span>
+              <div><strong>严格分层流</strong>：<code>app.api</code> → <code>app.services</code> → <code>(app.providers | app.db)</code> → <code>app.domain</code>，禁止跨层倒置。</div>
+            </div>
+            <div class="gate-item">
+              <span class="gate-badge gate-deny">契约 2</span>
+              <div><strong>路由层纯净</strong>：<code>app.api.v1</code> 严禁导入 <code>app.db</code> 与 <code>app.providers</code>（仅由 <code>app.api.deps</code> 通过 <code>Depends()</code> 装配）。</div>
+            </div>
+            <div class="gate-item">
+              <span class="gate-badge gate-deny">契约 3</span>
+              <div><strong>领域层零 I/O</strong>：<code>app.domain</code> 严禁导入 <code>api</code>、<code>services</code>、<code>db</code>、<code>providers</code>，保持纯 Pydantic v2 模型。</div>
+            </div>
+            <div class="gate-item">
+              <span class="gate-badge gate-deny">契约 4</span>
+              <div><strong>Provider 彻底解耦</strong>：<code>app.providers</code> 严禁导入 <code>api</code>、<code>services</code>、<code>db</code>，且每个 Provider 必须提供 <code>fake.py</code>。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contract Sync & Error Codes -->
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">
+              <span class="node-tag tag-mint">Contract-First</span>
+              跨端契约自动化同步流水线与统一错误码映射
+            </div>
+            <div class="section-sub">任何 /v1 Schema 变更必须走导出 → 代码生成 → 双端门禁验收，杜绝前后端接口漂移</div>
+          </div>
+          <span class="band-path">.agents/skills/contract-sync</span>
+        </div>
+
+        <div class="svg-frame" style="margin-bottom:16px">
+          <svg viewBox="0 0 1240 94" width="1240" height="94" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif">
+            <rect x="10" y="14" width="212" height="66" rx="12" fill="#FFFFFF" stroke="#BFE3FD" stroke-width="1.5"/>
+            <text x="116" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#152C42">1. FastAPI Pydantic v2</text>
+            <text x="116" y="61" text-anchor="middle" font-size="10.8" fill="#5B748B">server/app/schemas &amp; api/v1</text>
+
+            <path d="M 222 47 L 262 47" stroke="#38A3F1" stroke-width="2" marker-end="url(#fArrBlue)"/>
+
+            <rect x="266" y="14" width="286" height="66" rx="12" fill="#E7F5FF" stroke="#55B4F6" stroke-width="1.5"/>
+            <text x="409" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#1C82D4">2. export_openapi.py</text>
+            <text x="409" y="61" text-anchor="middle" font-size="10.2" fill="#152C42" font-family="ui-monospace, monospace">uv run python scripts/export_openapi.py</text>
+
+            <path d="M 552 47 L 592 47" stroke="#38A3F1" stroke-width="2" marker-end="url(#fArrBlue)"/>
+
+            <rect x="596" y="14" width="234" height="66" rx="12" fill="#F1F0FF" stroke="#D6D2FA" stroke-width="1.6"/>
+            <text x="713" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#6457C9">3. contracts/openapi.json</text>
+            <text x="713" y="61" text-anchor="middle" font-size="10.8" fill="#5B748B">OpenAPI 3.1 (后端生成 / 前端只读)</text>
+
+            <path d="M 830 47 L 870 47" stroke="#138A72" stroke-width="2" marker-end="url(#fArrMint)"/>
+
+            <rect x="874" y="14" width="354" height="66" rx="12" fill="#EAF8F4" stroke="#B6E7D9" stroke-width="1.5"/>
+            <text x="1051" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#138A72">4. swagger_parser + build_runner</text>
+            <text x="1051" y="61" text-anchor="middle" font-size="10.2" fill="#152C42" font-family="ui-monospace, monospace">→ app/lib/gen/api (QingTuApiClient + Freezed)</text>
+          </svg>
+        </div>
+
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>统一错误码 (error.code)</th>
+              <th>HTTP 状态</th>
+              <th>触发语义</th>
+              <th>Flutter 客户端标准 UX 动作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="code-inline">QUOTA_EXCEEDED</span></td>
+              <td><strong>429</strong></td>
+              <td>触发用户每日生成 / AI 改写 / 意图解析 / ASR 配额上限</td>
+              <td>友好弹窗提示今日额度已用完，引导明日再来</td>
+            </tr>
+            <tr>
+              <td><span class="code-inline">INTENT_INCOMPLETE</span></td>
+              <td><strong>422</strong></td>
+              <td>核心必填字段缺失（目的地或出行天数为空）</td>
+              <td>在对话/确认页自动触发追问气泡引导补全</td>
+            </tr>
+            <tr>
+              <td><span class="code-inline">VERSION_CONFLICT</span></td>
+              <td><strong>409</strong></td>
+              <td>行程/节点写请求 <code>If-Match</code> 与服务端 <code>trip.version</code> 不一致</td>
+              <td>回滚本地乐观改动，自动刷新最新行程并提示重试</td>
+            </tr>
+            <tr>
+              <td><span class="code-inline">LLM_TIMEOUT</span> / <span class="code-inline">LLM_INVALID_OUTPUT</span></td>
+              <td><strong>502</strong></td>
+              <td>主备大模型均超时或 2 次纠错重试后仍无法通过 Pydantic 校验</td>
+              <td>保留用户需求草稿，提供一键重试与返回修改入口</td>
+            </tr>
+            <tr>
+              <td><span class="code-inline">ASR_UNAVAILABLE</span></td>
+              <td><strong>503</strong></td>
+              <td>云端流式语音识别服务故障、鉴权或连接超时</td>
+              <td>提示语音暂不可用，提供按钮一键无缝切换至文字对话页</td>
+            </tr>
+            <tr>
+              <td><span class="code-inline">CONTENT_BLOCKED</span></td>
+              <td><strong>400</strong></td>
+              <td>触发模型内容安全风控或危险/违法关键词过滤</td>
+              <td>中止生成并向用户展示合规安全提示</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: 部署拓扑与演进路线 (Deployment Topology & Scale-Out)          -->
+    <!-- ===================================================================== -->
+    <section id="view-deploy" class="view-panel">
+
+      <!-- KPI / SLA Strip -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">首版生成耗时 (P90)</div>
+          <div class="kpi-val">≤ 30s</div>
+          <div class="kpi-note">告警阈值 &gt; 45s</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">AI 局部改写 (P90)</div>
+          <div class="kpi-val">≤ 5s</div>
+          <div class="kpi-note">仅带当天上下文</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">流式 ASR 首字延迟</div>
+          <div class="kpi-val">≤ 1s</div>
+          <div class="kpi-note">单次上限 60 秒</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Schema 通过率</div>
+          <div class="kpi-val">≥ 99%</div>
+          <div class="kpi-note">首次 ≥90% · 重试 2 次</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">国内 POI 命中率</div>
+          <div class="kpi-val">≥ 90%</div>
+          <div class="kpi-note">无效地点目标 ≤ 2%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">核心服务可用性</div>
+          <div class="kpi-val">≥ 99.5%</div>
+          <div class="kpi-note">崩溃率 &lt; 1%</div>
+        </div>
+      </div>
+
+      <!-- Topology Comparison -->
+      <div class="grid-2" style="margin-bottom:18px">
+        <!-- Stage 1: MVP -->
+        <div class="section-card" style="margin-bottom:0">
+          <div class="section-head">
+            <div>
+              <div class="section-title">
+                <span class="node-tag tag-blue">阶段一 · MVP 生产拓扑</span>
+                极简可控单机 + 托管 PG（8 周内测版）
+              </div>
+              <div class="section-sub">2 核 4G 云服务器起步，零 Redis/队列运维负担，所有任务状态落库保证可演进</div>
+            </div>
+          </div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 560 334" width="560" height="334" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif">
+              <!-- Users -->
+              <rect x="190" y="12" width="180" height="44" rx="12" fill="#FFFFFF" stroke="#BFE3FD" stroke-width="1.5"/>
+              <text x="280" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#152C42">Flutter App (iOS / Android)</text>
+              <text x="280" y="47" text-anchor="middle" font-size="10.5" fill="#5B748B">HTTPS / SSE / WSS</text>
+
+              <path d="M 280 56 L 280 86" stroke="#38A3F1" stroke-width="2" marker-end="url(#fArrBlue)"/>
+
+              <!-- Single Cloud Host -->
+              <rect x="26" y="90" width="508" height="122" rx="16" fill="#F2F9FF" stroke="#55B4F6" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <text x="42" y="110" font-size="11" font-weight="700" fill="#1C82D4">单台云服务器（2C4G · Docker Compose）</text>
+
+              <rect x="44" y="122" width="164" height="74" rx="12" fill="#FFFFFF" stroke="#BFE3FD" stroke-width="1.4"/>
+              <text x="126" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#152C42">Caddy / Nginx</text>
+              <text x="126" y="164" text-anchor="middle" font-size="10.5" fill="#5B748B">TLS 自动证书 · 反向代理</text>
+              <text x="126" y="181" text-anchor="middle" font-size="10.5" fill="#5B748B">健康检查零停机切流</text>
+
+              <path d="M 208 159 L 250 159" stroke="#38A3F1" stroke-width="2" marker-end="url(#fArrBlue)"/>
+
+              <rect x="254" y="122" width="262" height="74" rx="12" fill="#FFFFFF" stroke="#38A3F1" stroke-width="1.6"/>
+              <text x="385" y="144" text-anchor="middle" font-size="12" font-weight="700" fill="#1C82D4">FastAPI Container (2 Uvicorn Workers)</text>
+              <text x="385" y="163" text-anchor="middle" font-size="10.5" fill="#5B748B">• 无状态 REST + 内存 SSE 推送 + ASR 代理</text>
+              <text x="385" y="181" text-anchor="middle" font-size="10.5" fill="#5B748B">• slowapi 内存 IP 限流 · structlog + Sentry</text>
+
+              <path d="M 200 212 L 154 244" stroke="#38A3F1" stroke-width="2" marker-end="url(#fArrBlue)"/>
+              <path d="M 385 212 L 416 244" stroke="#C87114" stroke-width="2" marker-end="url(#fArrAmber)"/>
+
+              <!-- Managed PG -->
+              <rect x="26" y="248" width="248" height="74" rx="12" fill="#EAF8F4" stroke="#B6E7D9" stroke-width="1.5"/>
+              <text x="150" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#138A72">托管 PostgreSQL 16</text>
+              <text x="150" y="292" text-anchor="middle" font-size="10.5" fill="#152C42">业务表 + POI 缓存 + 日限额计数</text>
+              <text x="150" y="309" text-anchor="middle" font-size="10" fill="#5B748B">每日自动备份保留 7 天 · 上线前恢复演练</text>
+
+              <!-- 3rd Party -->
+              <rect x="292" y="248" width="242" height="74" rx="12" fill="#FFF5E8" stroke="#F7D8B0" stroke-width="1.5"/>
+              <text x="413" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#C87114">外部云服务集群</text>
+              <text x="413" y="292" text-anchor="middle" font-size="10.5" fill="#152C42">通义千问 / DeepSeek · 流式 ASR</text>
+              <text x="413" y="309" text-anchor="middle" font-size="10" fill="#5B748B">高德 Web API · Sentry 监控告警</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Stage 2: Scale-Out -->
+        <div class="section-card" style="margin-bottom:0">
+          <div class="section-head">
+            <div>
+              <div class="section-title">
+                <span class="node-tag tag-violet">阶段二 · Scale-Out 演进拓扑</span>
+                多实例无状态集群 + Redis + 异步 Worker
+              </div>
+              <div class="section-sub">流量增长后平滑引入 Redis 与任务队列，无需重写核心业务与领域层</div>
+            </div>
+          </div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 560 334" width="560" height="334" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif">
+              <!-- LB -->
+              <rect x="172" y="10" width="216" height="42" rx="12" fill="#FFFFFF" stroke="#D6D2FA" stroke-width="1.6"/>
+              <text x="280" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#6457C9">云负载均衡 SLB / API Gateway</text>
+              <text x="280" y="45" text-anchor="middle" font-size="10.5" fill="#5B748B">HTTPS / WSS 流量分发与 WAF</text>
+
+              <path d="M 240 52 L 154 84" stroke="#38A3F1" stroke-width="2" marker-end="url(#fArrBlue)"/>
+              <path d="M 320 52 L 406 84" stroke="#38A3F1" stroke-width="2" marker-end="url(#fArrBlue)"/>
+
+              <!-- Stateless API Cluster -->
+              <rect x="26" y="88" width="246" height="82" rx="12" fill="#E7F5FF" stroke="#55B4F6" stroke-width="1.5"/>
+              <text x="149" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#1C82D4">FastAPI 无状态集群 (N 实例)</text>
+              <text x="149" y="129" text-anchor="middle" font-size="10.5" fill="#152C42">• 仅处理轻量 API、SSE 订阅、WS 代理</text>
+              <text x="149" y="147" text-anchor="middle" font-size="10.5" fill="#5B748B">• 订阅 Redis Pub/Sub 跨实例广播 SSE</text>
+              <text x="149" y="163" text-anchor="middle" font-size="10" fill="#5B748B">• Prometheus /metrics 暴露</text>
+
+              <!-- Async Worker Cluster -->
+              <rect x="288" y="88" width="246" height="82" rx="12" fill="#FFF5E8" stroke="#F7D8B0" stroke-width="1.5"/>
+              <text x="411" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#C87114">Arq / Celery 异步 Worker 集群</text>
+              <text x="411" y="129" text-anchor="middle" font-size="10.5" fill="#152C42">• 独立执行重型行程生成流水线</text>
+              <text x="411" y="147" text-anchor="middle" font-size="10.5" fill="#5B748B">• 按队列积压弹性扩缩容</text>
+              <text x="411" y="163" text-anchor="middle" font-size="10" fill="#5B748B">• 失败任务重试与死信监控</text>
+
+              <path d="M 149 170 L 149 200" stroke="#138A72" stroke-width="2" marker-end="url(#fArrMint)"/>
+              <path d="M 411 170 L 411 200" stroke="#C87114" stroke-width="2" marker-end="url(#fArrAmber)"/>
+              <path d="M 272 129 L 288 129" stroke="#6457C9" stroke-width="1.8" stroke-dasharray="3 2"/>
+
+              <!-- Redis -->
+              <rect x="26" y="204" width="246" height="118" rx="12" fill="#F1F0FF" stroke="#D6D2FA" stroke-width="1.5"/>
+              <text x="149" y="227" text-anchor="middle" font-size="12" font-weight="700" fill="#6457C9">托管 Redis 集群（新增）</text>
+              <text x="149" y="248" text-anchor="middle" font-size="10.5" fill="#152C42">• SSE 跨实例 Pub/Sub 事件总线</text>
+              <text x="149" y="267" text-anchor="middle" font-size="10.5" fill="#5B748B">• 分布式限流 &amp; 任务队列 Broker</text>
+              <text x="149" y="286" text-anchor="middle" font-size="10.5" fill="#5B748B">• 热门城市「知识卡」热点缓存</text>
+              <text x="149" y="306" text-anchor="middle" font-size="10" fill="#6457C9">彻底解除单实例 SSE 瓶颈 (风险 R6)</text>
+
+              <!-- PG HA & Observability -->
+              <rect x="288" y="204" width="246" height="118" rx="12" fill="#EAF8F4" stroke="#B6E7D9" stroke-width="1.5"/>
+              <text x="411" y="227" text-anchor="middle" font-size="12" font-weight="700" fill="#138A72">PG 主从集群 + 全链路观测</text>
+              <text x="411" y="248" text-anchor="middle" font-size="10.5" fill="#152C42">• PostgreSQL 主备高可用 + 只读副本</text>
+              <text x="411" y="267" text-anchor="middle" font-size="10.5" fill="#5B748B">• Prometheus + Grafana 指标大盘</text>
+              <text x="411" y="286" text-anchor="middle" font-size="10.5" fill="#5B748B">• v1.1 手机号绑定 / 真实地图底图</text>
+              <text x="411" y="306" text-anchor="middle" font-size="10" fill="#5B748B">• v1.2 出海 Google Places + 海外 LLM</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quotas & Environments Matrix -->
+      <div class="grid-2">
+        <div class="section-card" style="margin-bottom:0">
+          <div class="section-head">
+            <div>
+              <div class="section-title">MVP 配额限流与成本控制矩阵</div>
+              <div class="section-sub">结合 PostgreSQL 原子日限额与 slowapi IP 限流防刷控本</div>
+            </div>
+          </div>
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>受控动作</th>
+                <th>每用户 / 日上限</th>
+                <th>附加约束与估算 Token</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>行程生成</strong></td>
+                <td><span class="code-inline">5 次 / 日</span></td>
+                <td>4 天行程约 1 次大纲 (~1.6k) + 4 次分天 (~3k×4)</td>
+              </tr>
+              <tr>
+                <td><strong>AI 追问局部改写</strong></td>
+                <td><span class="code-inline">30 次 / 日</span></td>
+                <td>仅携带目标当天节点与摘要，局部增量 ops[]</td>
+              </tr>
+              <tr>
+                <td><strong>意图解析</strong></td>
+                <td><span class="code-inline">100 次 / 日</span></td>
+                <td>快速小模型 (~0.9k/次)；语音 1.2s / 8 字节流</td>
+              </tr>
+              <tr>
+                <td><strong>流式 ASR 录音</strong></td>
+                <td><span class="code-inline">30 次 / 日</span></td>
+                <td>单次 ≤ 60 秒 · 单用户并发连接 = 1 · 零音频落盘</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section-card" style="margin-bottom:0">
+          <div class="section-head">
+            <div>
+              <div class="section-title">三套运行环境与交付流水线</div>
+              <div class="section-sub">离线可开发、预发同构演练、生产审批与健康检查切流</div>
+            </div>
+          </div>
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>环境</th>
+                <th>依赖策略</th>
+                <th>质量门禁与发布方式</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="code-inline">local</span></td>
+                <td>Docker Compose (app + PG) + 全套 <code>fake.py</code> Provider</td>
+                <td>零外网离线开发与单测；本地过 <code>ruff/mypy/import-linter/flutter analyze</code></td>
+              </tr>
+              <tr>
+                <td><span class="code-inline">staging</span></td>
+                <td>与生产同构，接入低额度真实 LLM / ASR / 高德 Key</td>
+                <td>GitHub Actions CI 全绿 + 含 PG 容器集成测试后自动部署</td>
+              </tr>
+              <tr>
+                <td><span class="code-inline">prod</span></td>
+                <td>托管 PG (7 天自动备份) + 正式配额 Key + Sentry 告警</td>
+                <td>60 条 AI 评测集达标 + 人工审批 + <code>/readyz</code> 健康检查切流；iOS TestFlight / Android 内测包</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <footer class="footer-note">
+      晴途 QingTu · 系统技术底座与架构全景图 · 基于 PRD.md / TECH_SPEC.md / CONSTRAINTS_REGISTRY.md / AGENTS.md 综合构建 · 零外部依赖单文件 HTML
+    </footer>
+  </main>
+
+  <!-- ================= Right Slide-Over Inspector Drawer ================= -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="inspectorDrawer" class="inspector-drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <span id="drawerTag" class="node-tag tag-blue">Layer</span>
+        <div id="drawerTitle" class="drawer-title">组件详情</div>
+        <div id="drawerPath" class="drawer-path">path/to/module</div>
+      </div>
+      <button id="drawerClose" class="drawer-close" aria-label="关闭详情面板">×</button>
+    </div>
+    <div class="drawer-body">
+      <div>
+        <div class="drawer-sec-title">核心职责与能力</div>
+        <ul id="drawerResponsibilities" class="drawer-list"></ul>
+      </div>
+      <div>
+        <div class="drawer-sec-title">锁定技术栈 / 关键组件</div>
+        <div id="drawerStack" class="chip-list"></div>
+      </div>
+      <div>
+        <div class="drawer-sec-title">架构红线与硬门禁约束</div>
+        <div id="drawerConstraints" class="constraint-box"></div>
+      </div>
+      <div>
+        <div class="drawer-sec-title">数据流向与上下游交互</div>
+        <ul id="drawerFlows" class="drawer-list"></ul>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    // ================= Tab Switching =================
+    const tabs = document.querySelectorAll('.nav-tab');
+    const panels = document.querySelectorAll('.view-panel');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.view;
+        tabs.forEach((t) => {
+          t.classList.toggle('active', t === tab);
+          t.setAttribute('aria-selected', String(t === tab));
+        });
+        panels.forEach((p) => {
+          p.classList.toggle('active', p.id === `view-${target}`);
+        });
+      });
+    });
+
+    // ================= Interactive Flow Highlighting =================
+    const filterPills = document.querySelectorAll('.filter-pill');
+    const nodeCards = document.querySelectorAll('#view-overview .node-card');
+    const flowLines = document.querySelectorAll('#view-overview .flow-line');
+    const protoPills = document.querySelectorAll('#view-overview .proto-pill');
+
+    function applyFlowFilter(flow) {
+      filterPills.forEach((btn) => btn.classList.toggle('active', btn.dataset.flow === flow));
+
+      if (flow === 'all') {
+        nodeCards.forEach((c) => c.classList.remove('dimmed', 'highlighted'));
+        flowLines.forEach((l) => l.classList.remove('dimmed', 'active-flow', 'active-mint', 'active-amber', 'active-violet'));
+        protoPills.forEach((p) => p.classList.remove('dimmed', 'highlighted'));
+        return;
+      }
+
+      nodeCards.forEach((card) => {
+        const flows = (card.dataset.flows || '').split(' ');
+        const hit = flows.includes(flow);
+        card.classList.toggle('highlighted', hit);
+        card.classList.toggle('dimmed', !hit);
+      });
+
+      flowLines.forEach((line) => {
+        const flows = (line.dataset.flows || '').split(' ');
+        const hit = flows.includes(flow);
+        line.classList.remove('active-flow', 'active-mint', 'active-amber', 'active-violet');
+        line.classList.toggle('dimmed', !hit);
+        if (hit) {
+          line.classList.add(line.dataset.color || 'active-flow');
+        }
+      });
+
+      protoPills.forEach((pill) => {
+        const flows = (pill.dataset.flows || '').split(' ');
+        const hit = flows.includes(flow);
+        pill.classList.toggle('highlighted', hit);
+        pill.classList.toggle('dimmed', !hit);
+      });
+    }
+
+    filterPills.forEach((pill) => {
+      pill.addEventListener('click', () => applyFlowFilter(pill.dataset.flow));
+    });
+
+    // ================= Node Inspector Details Data =================
+    const NODE_DETAILS = {
+      'ui-pages': {
+        tag: 'L1 · Flutter Presentation',
+        tagClass: 'tag-blue',
+        title: '8 个核心页面与声明式路由 (GoRouter)',
+        path: 'app/lib/features/{onboarding,trips,assistant,generation}/presentation/',
+        responsibilities: [
+          '完整承载 MVP 8 页主链路：/welcome、/、/assistant/chat、/assistant/voice、/assistant/confirm、/generate/:jobId、/trips/:id、/trips/:id/overview。',
+          '采用冰川浅蓝 Design Tokens（QtColors + ThemeExtension）与白色飞鸟 SVG 品牌动效，复用 index.html/styles.css 视觉规范。',
+          '内置 WCAG AA 对比度、≥44×44pt 触控热区、全元素 Semantics 无障碍标签与系统字体缩放适配。'
+        ],
+        stack: ['Flutter 3.x', 'go_router', 'flutter_svg', 'flutter_animate', 'golden_toolkit', 'QtColors'],
+        constraints: 'presentation/ 严禁直接调用 Dio 或 import data/ 具体实现；严禁在页面中硬编码十六进制色值；所有 8 个页面关键态必须配备 Golden Test 视觉回归用例。',
+        flows: [
+          '所有页面交互事件交由 @riverpod Controller 处理并观察 AsyncValue（完整处理 loading/error/empty 状态）。',
+          '08 路线总览页复用 tripDetailProvider 并使用 CustomPainter 自绘归一化坐标路线图（无坐标时均匀兜底）。'
+        ]
+      },
+      'riverpod-state': {
+        tag: 'L1 · State & Domain',
+        tagClass: 'tag-violet',
+        title: 'Riverpod 状态编排与纯 Dart 领域层',
+        path: 'app/lib/features/*/domain/ & presentation/providers/',
+        responsibilities: [
+          '核心 Provider 映射：tripListProvider、chatControllerProvider、voiceControllerProvider、draftIntentProvider、generationStreamProvider、tripDetailProvider。',
+          '03/04/05 跨页共享 draftIntentProvider 草稿状态，实现文字与语音双入口无缝切换。',
+          '07 详情页节点调序/改备注/替换实行乐观更新：先即时改本地状态，后台附带 If-Match 提交，失败自动回滚，409 自动拉新。'
+        ],
+        stack: ['flutter_riverpod', 'riverpod_annotation', 'riverpod_generator', 'riverpod_lint', 'freezed', 'mocktail'],
+        constraints: '强制使用 @riverpod 代码生成（严禁旧式 StateNotifier/ChangeNotifier）；domain/ 保持纯 Dart 零 Flutter/Dio 依赖；build() 内严禁 ref.read 监听响应式值，await 后必须检查 ref.mounted。',
+        flows: [
+          '上游接收 UI 事件与路由参数，下游通过 domain/ 仓储接口调用 data/ 与 lib/gen/api。'
+        ]
+      },
+      'client-io': {
+        tag: 'L1 · Network & Hardware IO',
+        tagClass: 'tag-mint',
+        title: '网络客户端、流式录音与自绘引擎',
+        path: 'app/lib/core/{network,storage}/ & app/lib/gen/api/',
+        responsibilities: [
+          '单例 Dio 封装统一拦截器：自动附带 Bearer Access Token、401 静默刷新（flutter_secure_storage 持久化 Refresh Token）、重试与 ErrorEnvelope 映射。',
+          '自研 SseClient（基于 Dio ResponseType.stream）订阅行程生成进度，断线自动先调 GET /v1/jobs/{id} 补全再携 Last-Event-ID 重连。',
+          'record 采集 PCM 16kHz/16bit/mono 流，本地振幅直驱 13 根声波柱，通过 web_socket_channel 每 ~100ms 推流至服务端。'
+        ],
+        stack: ['dio', 'retrofit', 'swagger_parser', 'web_socket_channel', 'record', 'permission_handler', 'flutter_secure_storage'],
+        constraints: '严禁手改 lib/gen/ 自动生成目录；严禁将录音保存至本地磁盘，强制执行单次 60 秒时长上限；严禁在 Dart 代码或 assets 中埋藏任何第三方 API Key。',
+        flows: [
+          'HTTPS REST → /v1 业务接口；SSE → /v1/jobs/{id}/events；WSS → /v1/asr/stream。'
+        ]
+      },
+      'edge-gw': {
+        tag: 'L2 · Edge Gateway',
+        tagClass: 'tag-blue',
+        title: 'Caddy / Nginx 边缘反向代理',
+        path: 'Deployment Edge (HTTPS / WSS)',
+        responsibilities: [
+          '统一承担公网域名 TLS 证书自动管理与 HTTPS/WSS 协议终结，客户端禁用明文 HTTP 流量。',
+          '配置 SSE 长连接禁用代理缓冲（X-Accel-Buffering: no）与 WebSocket Upgrade 转发超时。',
+          '配合 Docker 健康检查（/readyz）实现新旧容器平滑切流在线更新。'
+        ],
+        stack: ['Caddy / Nginx', 'TLS 1.3', 'HTTPS / WSS', 'Reverse Proxy'],
+        constraints: '国内上线前必须完成域名 ICP 备案；所有入口流量强制 HTTPS/WSS。',
+        flows: [
+          '接收 Flutter 客户端全部公网流量，反向代理转发至内部 FastAPI Uvicorn Workers。'
+        ]
+      },
+      'contract-rest': {
+        tag: 'L2 · REST Contract',
+        tagClass: 'tag-violet',
+        title: 'REST 契约单真相源 (openapi.json)',
+        path: 'contracts/openapi.json',
+        responsibilities: [
+          '作为前后端唯一 REST 通信真相源，定义 20 条 /v1 路径（22 个 HTTP 操作）、全部 Request/Response DTO 与统一 ErrorEnvelope。',
+          '由后端 scripts/export_openapi.py 确定性排序导出，前端通过 swagger_parser + build_runner 生成强类型 Dio 客户端与 Freezed 模型。'
+        ],
+        stack: ['OpenAPI 3.1', 'export_openapi.py', 'swagger_parser.yaml', 'build_runner'],
+        constraints: '严禁前端手改 contracts/openapi.json；严禁任何一侧私自发明未登记接口字段；破坏性变更必须在交接说明中显式标注 Diff。',
+        flows: [
+          '上游：server/app/main.py 导出；下游：app/lib/gen/api/ 自动代码生成。'
+        ]
+      },
+      'contract-rt': {
+        tag: 'L2 · Realtime Schema',
+        tagClass: 'tag-mint',
+        title: '实时通道协议 Schema',
+        path: 'contracts/realtime-events.schema.json',
+        responsibilities: [
+          '严格定义非 REST 双实时通道载荷：SSE 4 类事件（stage、day_ready、done、error）与 WebSocket ASR 5 类帧（start、stop、partial、final、error）。',
+          '后端在 pytest 中使用 jsonschema 库校验序列化输出，前端在单测中验证解析器兼容性。'
+        ],
+        stack: ['JSON Schema Draft 2020-12', 'jsonschema', 'SSE', 'WebSocket'],
+        constraints: 'additionalProperties: false 严格禁止未声明字段泄露；所有枚举值（如 stage 阶段名、error code）必须双端完全对齐。',
+        flows: [
+          '同时约束 server/app/api/v1/{jobs,asr}.py 输出与 app/lib/core/network/{SseClient,AsrWsClient} 解析。'
+        ]
+      },
+      'api-layer': {
+        tag: 'L3 · FastAPI Tier 1',
+        tagClass: 'tag-blue',
+        title: 'API 路由与适配层 (api/v1 & api/deps)',
+        path: 'server/app/api/',
+        responsibilities: [
+          '7 大路由模块：auth、intent、trips、jobs、asr、events、me，另含 /healthz 与 /readyz 探针。',
+          '统一执行 JWT Bearer 鉴权（Access 15min / Refresh 30d 轮换）、Idempotency-Key、If-Match 头校验与 slowapi IP 级短窗限流。',
+          '在 main.py 使用 lifespan 管理全局资源，core/errors.py 将领域异常统一转换为 {"error":{"code","message"}}。'
+        ],
+        stack: ['FastAPI >=0.115', 'Uvicorn', 'Pydantic v2', 'pyjwt', 'cryptography', 'slowapi'],
+        constraints: 'import-linter 强制禁令：api/v1/*.py 严禁直接导入 app.db 或 app.providers，严禁编写 SQL 或业务逻辑；禁用已弃用的 @app.on_event。',
+        flows: [
+          '通过 Depends() 从 api/deps.py 获取装配好的 Service 实例并委托执行。'
+        ]
+      },
+      'svc-intent': {
+        tag: 'L3 · FastAPI Tier 2',
+        tagClass: 'tag-mint',
+        title: '意图解析服务 (IntentService)',
+        path: 'server/app/services/intent_service.py',
+        responsibilities: [
+          '将多轮对话消息或语音转写文本解析为 8 维结构化旅行需求（目的地、天数、日期、同行人、预算、节奏、风格、个性化约束）。',
+          '当 destination 或 days_count 缺失时强制返回 missing 列表与中文追问文案；其余字段给 AI 默认值并在确认页标注。',
+          '内置由前端原型 parseNaturalLanguagePrompt 迁移而来的规则解析器，在模型超时/异常时兜底。'
+        ],
+        stack: ['LLM_FAST_MODEL', 'Pydantic v2', '规则兜底解析器'],
+        constraints: '单次调用超时严格控制在 8s（目标 <2s）；输入对话文本长度严格限制 ≤ 1000 字，防止提示注入与成本失控。',
+        flows: [
+          '被 POST /v1/intent/parse 调用；支撑 03 文字对话页与 04 语音页实时标签点亮。'
+        ]
+      },
+      'svc-gen': {
+        tag: 'L3 · FastAPI Tier 2',
+        tagClass: 'tag-blue',
+        title: '行程并行生成流水线 (GenerationPipeline)',
+        path: 'server/app/services/generation/',
+        responsibilities: [
+          '编排 5 阶段生成：Outline 大纲 (3-5s) → 分天并行生成 Semaphore(5) → 高德 POI 校验与备选替换 → 相邻交通耗时计算 → 预算分类汇总与结余。',
+          'prompts.py 管理带版本号提示词（如 gen_day@v1），并将用户原话严格包裹在 <user_request> 标签中隔离防注入。',
+          '通过递增 id 推送 SSE 事件，重连时直接从 PostgreSQL 回放已完成天。'
+        ],
+        stack: ['asyncio.Semaphore(5)', 'prompts.py', 'verifier.py', 'budget.py', 'Pydantic 重试闭环'],
+        constraints: 'LLM 结构化输出校验失败将错误信息回灌最多重试 2 次，再切备选模型一次；严禁在 asyncio.gather 并发任务间共享同一个 SQLAlchemy AsyncSession。',
+        flows: [
+          '串联 LLM Provider、AMap Provider 与 PostgreSQL，实时驱动 06 规划页 SSE 进度。'
+        ]
+      },
+      'svc-edit': {
+        tag: 'L3 · FastAPI Tier 2',
+        tagClass: 'tag-amber',
+        title: 'AI 局部改写与行程管理服务',
+        path: 'server/app/services/edit_service.py',
+        responsibilities: [
+          'AI 追问局部改写：仅传入目标当天节点与行程摘要，通过 Tool Calling 输出 add/replace/move/remove/update_node 增量 ops[]。',
+          '保护用户手动改过的节点（user_modified=true）默认不被覆盖，新增/替换节点同样走高德 POI 校验，并签发 undo_token 支持撤销。',
+          '支持行程软删除与 30 天内恢复、单事务节点重排、整天换灵感（shuffle）与纯文本导出。'
+        ],
+        stack: ['Tool Calling Ops', 'If-Match 乐观锁', 'undo_token', 'DEFERRABLE 重排事务'],
+        constraints: '每次写操作必验 If-Match/base_version，冲突抛 409 VERSION_CONFLICT；校验每天至少保留 1 个节点；所有金额为整数人民币元。',
+        flows: [
+          '支撑 02 首页列表与 07 详情页全量手动微调及 AI 追问闭环。'
+        ]
+      },
+      'svc-asr-quota': {
+        tag: 'L3 · FastAPI Tier 2',
+        tagClass: 'tag-mint',
+        title: 'ASR 代理与原子配额服务',
+        path: 'server/app/services/quota_service.py & api/v1/asr.py',
+        responsibilities: [
+          'ASR 代理：对 /v1/asr/stream 实施 JWT 鉴权、单次 60s 硬超时与单用户 1 并发控制，纯内存转发二进制 PCM 音频流至云端 ASR。',
+          'QuotaService：基于 PostgreSQL usage_counters 执行原子 Upsert 计数，精确限制生成 (5/日)、AI 改写 (30/日)、意图 (100/日)、ASR (30/日)。'
+        ],
+        stack: ['WebSocket Streaming', 'PostgreSQL Atomic Upsert', '零落盘内存管道'],
+        constraints: '严禁持久化任何原始语音文件到磁盘或数据库；超限必须立刻返回 429 QUOTA_EXCEEDED。',
+        flows: [
+          '前端语音流 → FastAPI 内存代理 → 云端 ASR → 转写文本实时回传客户端。'
+        ]
+      },
+      'prov-layer': {
+        tag: 'L3 · FastAPI Tier 3A',
+        tagClass: 'tag-amber',
+        title: '第三方 Provider 抽象与韧性层',
+        path: 'server/app/providers/{llm,asr,maps}/',
+        responsibilities: [
+          '为大模型（Qwen/DeepSeek）、流式 ASR（阿里云/火山）与高德地图分别提供抽象基类 base.py 与确定性假实现 fake.py。',
+          '统一管理 httpx.AsyncClient 连接池、超时阈值、tenacity 指数退避重试（仅 5xx/超时）、高德并发信号量 Sem(8) 与错误映射。',
+          '每次 AI 调用自动采集模型、提示词版本、Token 数、耗时、重试次数写入 ai_calls。'
+        ],
+        stack: ['httpx.AsyncClient', 'tenacity', 'asyncio.Semaphore(8)', 'fake.py 确定性替身'],
+        constraints: 'import-linter 禁止 providers 导入 api/services/db；严禁硬编码 API Key 或厂商单价；所有第三方调用必须支持离线 fake 替换。',
+        flows: [
+          '被 services/ 通过抽象接口调用，对外安全直连外部云 API。'
+        ]
+      },
+      'db-layer': {
+        tag: 'L3 · FastAPI Tier 3B',
+        tagClass: 'tag-blue',
+        title: '异步数据访问与迁移层',
+        path: 'server/app/db/ & server/migrations/',
+        responsibilities: [
+          '使用 SQLAlchemy 2.0 异步 ORM 与 asyncpg 驱动操作托管 PostgreSQL 16，管理 10 张核心表。',
+          '通过 Alembic 管理全部 Schema 演进迁移脚本，并在 CI 容器化 PostgreSQL 环境下验证迁移与事务一致性。'
+        ],
+        stack: ['SQLAlchemy 2.0 Async', 'asyncpg', 'Alembic', 'PostgreSQL 16'],
+        constraints: '严禁任何同步阻塞 DB 调用（ruff ASYNC 守门）；严禁并发协程共享 AsyncSession；查询活跃行程必须过滤 deleted_at IS NULL。',
+        flows: [
+          '仅通过 api/deps.py 注入给 services/ 使用，直连 PostgreSQL 16。'
+        ]
+      },
+      'domain-layer': {
+        tag: 'L3 · FastAPI Tier 4',
+        tagClass: 'tag-violet',
+        title: '纯领域模型层 (Pydantic v2)',
+        path: 'server/app/domain/',
+        responsibilities: [
+          '集中定义 Trip、Day、Node、NodeDraft、AltDraft、Intent、EditOp 等核心领域模型。',
+          '同时作为 LLM 结构化输出强校验 Schema 与 API 响应模型基础，从根源杜绝多套模型漂移。'
+        ],
+        stack: ['Pydantic v2', 'ConfigDict', 'model_validate_json', 'mypy strict + pydantic.mypy'],
+        constraints: 'import-linter 强制零框架与零 I/O 依赖（禁止导入 api/services/db/providers）；全面禁用 Pydantic v1 遗留语法。',
+        flows: [
+          '被 api、services、providers、db 四层共同单向引用。'
+        ]
+      },
+      'ext-llm': {
+        tag: 'L4 · External AI',
+        tagClass: 'tag-amber',
+        title: '大模型 API（通义千问主 / DeepSeek 备）',
+        path: 'Provider: providers/llm/{qwen,deepseek}.py',
+        responsibilities: [
+          '国内首发采用通义千问 DashScope 为主、DeepSeek 为备，统一经 OpenAI 兼容协议接入。',
+          '模型档位可配置化（LLM_FAST_MODEL / LLM_MAIN_MODEL），按任务分层兼顾延迟、质量与单次成本。'
+        ],
+        stack: ['DashScope Qwen', 'DeepSeek', 'OpenAI Compatible API'],
+        constraints: '主模型重试后仍失败自动切备选模型一次；模型或提示词变更必须跑 60 条评测集回归留档。',
+        flows: [
+          '承接意图解析、行程大纲、分天并行生成与 Tool Calling 局部改写请求。'
+        ]
+      },
+      'ext-asr': {
+        tag: 'L4 · External ASR',
+        tagClass: 'tag-mint',
+        title: '云端流式 ASR（阿里云 / 火山引擎）',
+        path: 'Provider: providers/asr/aliyun.py',
+        responsibilities: [
+          '接收服务端转发的 16kHz PCM 音频帧，实时返回中间态 partial 与终态 final 中文转写文本。',
+          '相比端上系统识别，显著提升中文地名识别准确率与安卓机型一致性。'
+        ],
+        stack: ['阿里云 / 火山引擎 ASR', 'WSS Streaming', 'PCM 16kHz'],
+        constraints: '服务异常时返回 ASR_UNAVAILABLE (503)，客户端自动提示并引导切换文字输入。',
+        flows: [
+          '仅与服务端 FastAPI ASR 代理建立安全连接，密钥不下发客户端。'
+        ]
+      },
+      'ext-amap': {
+        tag: 'L4 · External Maps',
+        tagClass: 'tag-blue',
+        title: '高德 Web 服务 API',
+        path: 'Provider: providers/maps/amap.py',
+        responsibilities: [
+          '提供 POI 关键字校验（补标准名/坐标/地址）、地理编码（目的地规整）与步行/驾车/公交耗时查询。',
+          '有效消除大模型地点幻觉，为 08 路线总览页提供真实经纬度坐标。'
+        ],
+        stack: ['高德 POI 检索', '地理编码', '路径规划', 'Semaphore(8)'],
+        constraints: '强制通过 poi_cache 缓存 30 天并限制并发度 Sem(8)；高德不可用或海外目的地时优雅降级跳过校验并标注 verified=false。',
+        flows: [
+          '在行程生成阶段 ③④ 与 AI 局部改写新增/替换节点时由服务端调用。'
+        ]
+      },
+      'pg-core': {
+        tag: 'L5 · PostgreSQL Core',
+        tagClass: 'tag-blue',
+        title: '账号与核心行程数据域（5 张表）',
+        path: 'users · refresh_tokens · trips · trip_days · trip_nodes',
+        responsibilities: [
+          'users 支持匿名设备登录并预留 phone 字段供 v1.1 无缝绑定；refresh_tokens 仅存哈希支持轮换吊销。',
+          'trips/trip_days/trip_nodes 采用关系表支撑单节点编辑、事务重排与预算统计；备选方案存 JSONB。'
+        ],
+        stack: ['UUID v4 PK', 'timestamptz', 'DEFERRABLE UNIQUE', 'Partial Index', 'JSONB'],
+        constraints: 'trip_nodes(day_id, position) 采用 DEFERRABLE INITIALLY DEFERRED 唯一约束；删除仅写 deleted_at（30 天后定时物理清除）。',
+        flows: [
+          '托管 PG 开启每日自动备份（保留 7 天），MVP 上线前执行完整恢复演练。'
+        ]
+      },
+      'pg-ops': {
+        tag: 'L5 · PostgreSQL Ops',
+        tagClass: 'tag-mint',
+        title: '任务、AI 计量、缓存与限额域（5 张表）',
+        path: 'generation_jobs · ai_calls · poi_cache · usage_counters · events',
+        responsibilities: [
+          'generation_jobs 持久化生成阶段与 (user_id, idempotency_key) 唯一幂等约束。',
+          'ai_calls 记录模型、提示词版本、Token 与耗时，支撑成本核算与质量回归。',
+          'poi_cache（30 天 TTL）与 usage_counters（原子 Upsert 计数）使 MVP 无需引入 Redis。'
+        ],
+        stack: ['ON CONFLICT DO UPDATE', 'Idempotency Unique Key', '30d POI Cache', 'JSONB Events'],
+        constraints: 'ai_calls 与 events 仅存元数据，不冗余存储用户原话全文或模型完整输出，遵循隐私最小化。',
+        flows: [
+          '支撑限流防刷、断线回放、成本核算与产品漏斗埋点分析。'
+        ]
+      },
+      'cross-sec': {
+        tag: 'L6 · Security & Privacy',
+        tagClass: 'tag-red',
+        title: '安全、隐私与合规防线',
+        path: 'TECH_SPEC.md §10 & AGENTS.md §2.3',
+        responsibilities: [
+          '全站 HTTPS/WSS；Access 15m + Refresh 30d 轮换哈希；零三方密钥下发客户端。',
+          '录音前明确授权、音频流不落盘、structlog 自动脱敏 JWT/密钥/原话；提供 DELETE /v1/me 注销清数。',
+          '落地 <user_request> 提示注入隔离与内容安全风控；国内上线前完成 ICP 备案与生成式 AI 合规确认。'
+        ],
+        stack: ['TLS', 'JWT Rotation', 'Prompt Isolation', 'Content Moderation', 'PII Redaction'],
+        constraints: '严格遵守《个人信息保护法》数据最小化要求，任何日志与监控严禁明文泄露凭证或用户原话。',
+        flows: [
+          '横切覆盖客户端采集、边缘传输、后端编排、数据库存储与可观测日志全链路。'
+        ]
+      },
+      'cross-obs': {
+        tag: 'L6 · Observability & QA',
+        tagClass: 'tag-blue',
+        title: '可观测性、AI 评测与 CI/CD',
+        path: 'TECH_SPEC.md §5.6, §11.3, §11.4, §12',
+        responsibilities: [
+          'structlog 结构化 JSON 日志（含 request_id、哈希 user_id、耗时）+ 前后端 Sentry + /healthz /readyz 探针。',
+          '构建 60 条评测集（含 10 条边界/冲突/恶意样例），发版硬门槛：Schema ≥99%、国内 POI ≥90%、P90 ≤30s。',
+          '告警基线：生成失败率 >10%、P90 >45s、三方错误率飙升自动通知飞书/钉钉/邮件。'
+        ],
+        stack: ['structlog', 'Sentry', '60-Case Eval Suite', 'GitHub Actions', 'Golden Tests'],
+        constraints: 'MVP 上线门槛：iOS/Android 真机连续跑通主链路 50 次成功率 ≥95%，崩溃率 <1%，无 P0/P1 缺陷。',
+        flows: [
+          'GitHub Actions 自动门禁 → staging 自动部署 → 人工审批切流 prod。'
+        ]
+      },
+      'cross-gov': {
+        tag: 'L6 · Multi-Agent Governance',
+        tagClass: 'tag-violet',
+        title: '工程治理与多 Agent 协作底座',
+        path: 'AGENTS.md · CONSTRAINTS_REGISTRY.md · .agents/skills/',
+        responsibilities: [
+          '严格划分 Monorepo 写入边界：前端 Agent 仅改 app/，后端 Agent 仅改 server/ 与导出 openapi.json。',
+          '配置 3 份分层 AGENTS.md Rules 与 3 套标准 Skills（contract-sync、flutter-feature-scaffold、fastapi-endpoint-scaffold）。',
+          '交付前强制通过双端自动化静态分析、类型检查、分层检查与单元/集成测试。'
+        ],
+        stack: ['AGENTS.md', 'Agent Skills', 'very_good_analysis', 'riverpod_lint', 'ruff', 'mypy --strict', 'import-linter'],
+        constraints: '禁止无理由 lint/type 抑制、禁止生产 Stub、禁止删除或弱化既有测试、禁止未经批准新增三方包。',
+        flows: [
+          '通过契约文件与机械化质量门禁保障多 Agent 并行研发零漂移。'
+        ]
+      }
+    };
+
+    // ================= Inspector Drawer Logic =================
+    const drawer = document.getElementById('inspectorDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+    const closeBtn = document.getElementById('drawerClose');
+
+    function openDrawer(nodeId, cardEl) {
+      const data = NODE_DETAILS[nodeId];
+      if (!data) return;
+
+      document.querySelectorAll('.node-card.selected').forEach((c) => c.classList.remove('selected'));
+      if (cardEl) cardEl.classList.add('selected');
+
+      const tagEl = document.getElementById('drawerTag');
+      tagEl.textContent = data.tag;
+      tagEl.className = `node-tag ${data.tagClass}`;
+      document.getElementById('drawerTitle').textContent = data.title;
+      document.getElementById('drawerPath').textContent = data.path;
+
+      const respList = document.getElementById('drawerResponsibilities');
+      respList.replaceChildren(...data.responsibilities.map((r) => {
+        const li = document.createElement('li');
+        li.textContent = r;
+        return li;
+      }));
+
+      const stackWrap = document.getElementById('drawerStack');
+      stackWrap.replaceChildren(...data.stack.map((s) => {
+        const span = document.createElement('span');
+        span.className = 'chip';
+        span.textContent = s;
+        return span;
+      }));
+
+      document.getElementById('drawerConstraints').textContent = data.constraints;
+
+      const flowsList = document.getElementById('drawerFlows');
+      flowsList.replaceChildren(...data.flows.map((f) => {
+        const li = document.createElement('li');
+        li.textContent = f;
+        return li;
+      }));
+
+      drawer.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+      backdrop.classList.add('open');
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      backdrop.classList.remove('open');
+      document.querySelectorAll('.node-card.selected').forEach((c) => c.classList.remove('selected'));
+    }
+
+    nodeCards.forEach((card) => {
+      card.addEventListener('click', () => openDrawer(card.dataset.node, card));
+    });
+
+    closeBtn.addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+  </script>
+</body>
+</html>

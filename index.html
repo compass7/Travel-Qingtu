@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>晴途 QingTu · AI 语音/文字旅行计划 APP · 11 页 UI 展示墙</title>
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body>
+  <!-- Studio Top Bar -->
+  <header class="studio-bar">
+    <div class="studio-brand">
+      <div class="studio-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 120 120" fill="none" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 70 39 C 74 31, 84 30, 90 37 C 92 38.5, 94 39.5, 96 40 C 92 41, 88.5 43, 86.5 47 C 81.5 61, 72 74, 54 81 C 42 85, 32 85, 23 83"/>
+          <path d="M 26 21 C 36 31, 52 35, 64 41 C 74 47, 74 60, 64 64 C 48 67, 31 51, 26 21 Z"/>
+          <path d="M 62 50 C 57 61, 52 73, 46.5 82 C 43 88, 39 92, 35 95"/>
+        </svg>
+      </div>
+      <div class="studio-title-group">
+        <span class="studio-title">晴途 QingTu · AI 旅行计划定制 APP</span>
+        <span class="studio-subtitle">自由白鸟 Logo · 开屏动效 + 登录 + AI 定制 · 11 页面全览</span>
+      </div>
+    </div>
+
+    <div class="studio-controls">
+      <div class="screen-jumper" id="screenJumper" aria-label="快速跳转页面" style="display:none;">
+        <button class="jump-btn" data-screen="splash">00 开屏</button>
+        <button class="jump-btn" data-screen="login">01 登录</button>
+        <button class="jump-btn active" data-screen="welcome">02 欢迎</button>
+        <button class="jump-btn" data-screen="home">03 首页</button>
+        <button class="jump-btn" data-screen="chat">04 文字AI</button>
+        <button class="jump-btn" data-screen="voice">05 语音AI</button>
+        <button class="jump-btn" data-screen="confirm">06 需求确认</button>
+        <button class="jump-btn" data-screen="generating">07 智能规划</button>
+        <button class="jump-btn" data-screen="detail">08 行程详情</button>
+        <button class="jump-btn" data-screen="overview">09 路线预算</button>
+        <button class="jump-btn" data-screen="profile">10 我的</button>
+      </div>
+
+      <div class="segmented-pill" role="tablist" aria-label="视图模式">
+        <button class="segmented-btn active" data-mode="showcase">UI 展示墙 (11页)</button>
+        <button class="segmented-btn" data-mode="prototype">单机交互体验</button>
+        <button class="segmented-btn" data-mode="spec">设计规范</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="studio-stage">
+    <!-- MODE 1 (DEFAULT): 8-SCREEN UI SHOWCASE GALLERY -->
+    <section class="showcase-view active" id="showcaseView" aria-label="8页全览 UI 展示墙">
+      <div class="showcase-hero">
+        <div class="showcase-hero-left">
+          <div class="hero-brand-lockup">
+            <img src="logo-bird.svg?v=3" alt="晴途自由白鸟 App Icon" class="hero-app-icon" />
+            <div>
+              <div class="showcase-eyebrow" style="margin-bottom:6px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+                自由白鸟吉祥物 Logo · 冰川浅蓝设计系统
+              </div>
+              <h1 style="margin:0;">晴途 QingTu — 文字/语音 AI 旅行计划定制 APP</h1>
+            </div>
+          </div>
+          <p>
+            以「展翅高飞的纯白飞鸟」作为品牌吉祥物与 Logo，象征无拘无束的自由与说走就走的轻盈感。用户只需打字或开口说一句话，AI 即刻定制顺路的分天行程、路线图与预算拆解。
+          </p>
+          <div class="showcase-metrics">
+            <span class="metric-chip">11 个核心高保真页面</span>
+            <span class="metric-chip">晴羽开屏描边动效</span>
+            <span class="metric-chip">手机号/游客双模登录</span>
+            <span class="metric-chip">3 Tab 极简底部导航</span>
+            <span class="metric-chip">冰川浅蓝 #38A3F1 主题</span>
+          </div>
+        </div>
+        <div class="showcase-hero-actions">
+          <button class="primary-cta" id="heroStartPrototype" style="height:46px;font-size:14px;">
+            进入单机交互体验 →
+          </button>
+          <button class="secondary-cta" id="heroTryVoice" style="height:42px;font-size:13px;">
+            直接体验 AI 语音定制
+          </button>
+        </div>
+      </div>
+
+      <!-- Phase 1: Screens 00 - 03 -->
+      <div class="phase-block">
+        <div class="phase-header">
+          <div class="phase-title-wrap">
+            <span class="phase-badge">阶段一 · 00–03</span>
+            <h2 class="phase-title">品牌开屏动效、账号登录与轻启首页</h2>
+          </div>
+          <span class="phase-hint">单线条飞鸟描边入场、手机号/游客无缝登录与 3 Tab 首页</span>
+        </div>
+        <div class="showcase-grid" id="showcaseGridPhase1"></div>
+      </div>
+
+      <!-- Phase 2: Screens 04 - 07 -->
+      <div class="phase-block">
+        <div class="phase-header">
+          <div class="phase-title-wrap">
+            <span class="phase-badge">阶段二 · 04–07</span>
+            <h2 class="phase-title">AI 文字/语音双模输入、解析确认与智能规划</h2>
+          </div>
+          <span class="phase-hint">自然语言对话、声波实时转写、偏好微调与分步规划进度</span>
+        </div>
+        <div class="showcase-grid" id="showcaseGridPhase2"></div>
+      </div>
+
+      <!-- Phase 3: Screens 08 - 10 -->
+      <div class="phase-block">
+        <div class="phase-header">
+          <div class="phase-title-wrap">
+            <span class="phase-badge">阶段三 · 08–10</span>
+            <h2 class="phase-title">分天行程全景、路线预算与个人中心</h2>
+          </div>
+          <span class="phase-hint">时间轴微调、路线预算分享、双态账号卡片与隐私注销闭环</span>
+        </div>
+        <div class="showcase-grid" id="showcaseGridPhase3"></div>
+      </div>
+    </section>
+
+    <!-- MODE 2: INTERACTIVE PHONE PROTOTYPE -->
+    <section class="prototype-wrap" id="prototypeView" style="display:none;" aria-label="手机端单机交互原型">
+      <div class="phone-bezel">
+        <div class="phone-screen" id="livePhone">
+          <div class="ios-status-bar">
+            <span class="ios-time">9:41</span>
+            <div class="ios-island"></div>
+            <div class="ios-icons">
+              <svg width="16" height="11" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.5 4.2a9.5 9.5 0 0 1 13 0"/><path d="M4.2 7a5.8 5.8 0 0 1 7.6 0"/><circle cx="8" cy="10.2" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg width="23" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.8" y="1" width="20.4" height="10" rx="3" stroke="currentColor" stroke-width="1.3"/><rect x="2.8" y="3" width="15" height="6" rx="1.5" fill="currentColor"/><path d="M23 4.2v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <div class="app-toast" id="appToast"></div>
+
+          <div class="app-viewport">
+            <div class="screen" id="screen-splash"></div>
+            <div class="screen" id="screen-login"></div>
+            <div class="screen active" id="screen-welcome"></div>
+            <div class="screen" id="screen-home"></div>
+            <div class="screen" id="screen-chat"></div>
+            <div class="screen" id="screen-voice"></div>
+            <div class="screen" id="screen-confirm"></div>
+            <div class="screen" id="screen-generating"></div>
+            <div class="screen" id="screen-detail"></div>
+            <div class="screen" id="screen-overview"></div>
+            <div class="screen" id="screen-profile"></div>
+          </div>
+
+          <div class="sheet-backdrop" id="sheetBackdrop">
+            <div class="sheet-panel" id="sheetPanel"></div>
+          </div>
+
+          <div class="ios-home-indicator"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 3: LIGHT-BLUE DESIGN SYSTEM SPEC -->
+    <section class="spec-view" id="specView" aria-label="浅蓝主题设计规范">
+      <div class="spec-card">
+        <h3>品牌 Logo 与吉祥物 · 自由白鸟「晴羽」</h3>
+        <p class="spec-lead">采用极简白色单线条（Monoline）勾勒展翅飞鸟，通过留白断口与交叉燕尾传递「自由、轻盈、说走就走」的品牌气质，在大尺寸图标与 16px 小头像下均清晰优雅。</p>
+        <div class="mascot-spec-grid">
+          <div class="mascot-tile sky">
+            <img src="logo-bird.svg?v=3" alt="晴途 App Icon" style="width:86px;height:86px;border-radius:21px;box-shadow:0 14px 28px -10px rgba(31,135,216,0.44);" />
+            <div class="mascot-tile-label">标准 App Icon（iOS / Android）</div>
+            <div class="mascot-tile-desc">浅蓝天空圆角图标 + 极简单线条纯白飞鸟</div>
+          </div>
+          <div class="mascot-tile light">
+            <svg width="82" height="82" viewBox="0 0 120 120" fill="none" stroke="#38A3F1" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 70 39 C 74 31, 84 30, 90 37 C 92 38.5, 94 39.5, 96 40 C 92 41, 88.5 43, 86.5 47 C 81.5 61, 72 74, 54 81 C 42 85, 32 85, 23 83"/>
+              <path d="M 26 21 C 36 31, 52 35, 64 41 C 74 47, 74 60, 64 64 C 48 67, 31 51, 26 21 Z"/>
+              <path d="M 62 50 C 57 61, 52 73, 46.5 82 C 43 88, 39 92, 35 95"/>
+            </svg>
+            <div class="mascot-tile-label">浅色底适配版</div>
+            <div class="mascot-tile-desc">用于纯白导航栏、水印与分享卡片</div>
+          </div>
+          <div class="mascot-tile dark">
+            <svg width="82" height="82" viewBox="0 0 120 120" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 70 39 C 74 31, 84 30, 90 37 C 92 38.5, 94 39.5, 96 40 C 92 41, 88.5 43, 86.5 47 C 81.5 61, 72 74, 54 81 C 42 85, 32 85, 23 83"/>
+              <path d="M 26 21 C 36 31, 52 35, 64 41 C 74 47, 74 60, 64 64 C 48 67, 31 51, 26 21 Z"/>
+              <path d="M 62 50 C 57 61, 52 73, 46.5 82 C 43 88, 39 92, 35 95"/>
+            </svg>
+            <div class="mascot-tile-label">深色底反白版</div>
+            <div class="mascot-tile-desc">用于暗黑模式、启动页与深海背景</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec-card">
+        <h3>色彩系统 · 冰川浅蓝（Glacier Sky）</h3>
+        <p class="spec-lead">以清爽通透的天空浅蓝为核心主题色，配合极浅雾蓝画布与纯白悬浮卡片，兼顾语音/文字 AI 科技感与旅行的轻松呼吸感。</p>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch-color" style="background:#38A3F1"></div><div class="swatch-info"><div class="swatch-name">主色 Primary 500</div><div class="swatch-hex">#38A3F1</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#55B4F6"></div><div class="swatch-info"><div class="swatch-name">亮浅蓝 Light 400</div><div class="swatch-hex">#55B4F6</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#1F87D8"></div><div class="swatch-info"><div class="swatch-name">可读蓝 Text 600</div><div class="swatch-hex">#1F87D8</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#E2F2FE"></div><div class="swatch-info"><div class="swatch-name">浅蓝面 Tint 100</div><div class="swatch-hex">#E2F2FE</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#F5FAFE"></div><div class="swatch-info"><div class="swatch-name">雾蓝底 Canvas</div><div class="swatch-hex">#F5FAFE</div></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#152C42"></div><div class="swatch-info"><div class="swatch-name">主文字 Ink Primary</div><div class="swatch-hex">#152C42</div></div></div>
+        </div>
+      </div>
+
+      <div class="spec-two-col">
+        <div class="spec-card">
+          <h3>字体层级与排版规范</h3>
+          <p class="spec-lead">使用 iOS SF Pro / 苹方系统字体栈，标题收紧字距，对话气泡与行程描述保持 1.5 倍舒展行高。</p>
+          <div class="type-row"><span style="font-size:25px;font-weight:750;letter-spacing:-0.025em;">说一句话，AI 定制旅程</span><span class="type-meta">Hero · 26px / 750</span></div>
+          <div class="type-row"><span style="font-size:20px;font-weight:700;">日本 · 冲绳</span><span class="type-meta">Page Title · 20px / 700</span></div>
+          <div class="type-row"><span style="font-size:15px;font-weight:650;">古宇利跨海大桥 &amp; 浅滩</span><span class="type-meta">Card · 15px / 650</span></div>
+          <div class="type-row"><span style="font-size:13px;color:var(--ink-secondary);">避开早起奔波，重点安排海景与咖啡时光。</span><span class="type-meta">Body · 13px / 1.5</span></div>
+          <div class="type-row"><span style="font-size:11.5px;color:var(--ink-tertiary);">约 2 小时 · 预计 ¥140</span><span class="type-meta">Caption · 11.5px</span></div>
+        </div>
+
+        <div class="spec-card">
+          <h3>AI 双模交互组件与语义色</h3>
+          <p class="spec-lead">以冰川浅蓝统领语音声波、AI 气泡与时间轴节点，语义浅色仅轻量区分点位类型。</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+            <span class="cat-badge cat-sight">景点 Sightseeing</span>
+            <span class="cat-badge cat-food">美食 Dining</span>
+            <span class="cat-badge cat-transit">交通 Transit</span>
+            <span class="cat-badge cat-stay">住宿 Stay</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;">
+            <span class="voice-tag">✓ 冲绳</span>
+            <span class="voice-tag">✓ 4天</span>
+            <span class="voice-tag">✓ 松弛慢游</span>
+            <span class="voice-tag">✓ ¥8,000</span>
+          </div>
+          <div class="ai-dual-dock" style="pointer-events:none;">
+            <div class="ai-text-trigger" style="height:44px;font-size:12.5px;">输入文字描述你想去的旅行…</div>
+            <div class="ai-mic-fab" style="width:44px;height:44px;">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js?v=4"></script>
+</body>
+</html>

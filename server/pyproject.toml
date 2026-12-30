@@ -1,0 +1,155 @@
+[build-system]
+requires = ["setuptools>=75.0.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[project]
+name = "qingtu-server"
+version = "0.1.0"
+description = "QingTu (晴途) FastAPI backend service"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.32.0,<1.0.0",
+    "pydantic>=2.10.0,<3.0.0",
+    "pydantic-settings>=2.6.0,<3.0.0",
+    "sqlalchemy[asyncio]>=2.0.36,<3.0.0",
+    "asyncpg>=0.30.0,<1.0.0",
+    "alembic>=1.14.0,<2.0.0",
+    "httpx>=0.28.0,<1.0.0",
+    "tenacity>=9.0.0,<10.0.0",
+    "pyjwt>=2.10.0,<3.0.0",
+    "cryptography>=44.0.0,<46.0.0",
+    "slowapi>=0.1.9,<1.0.0",
+    "structlog>=24.4.0,<26.0.0",
+    "sentry-sdk[fastapi]>=2.19.0,<3.0.0",
+    "pillow>=11.0.0,<13.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8.0,<1.0.0",
+    "mypy>=1.13.0,<2.0.0",
+    "import-linter>=2.1.0,<3.0.0",
+    "pytest>=8.3.0,<9.0.0",
+    "pytest-asyncio>=0.24.0,<1.0.0",
+    "jsonschema>=4.23.0,<5.0.0",
+]
+
+# ---------------------------------------------------------------------------
+# Hard Gate 1: Ruff (lint + format)
+# ---------------------------------------------------------------------------
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["."]
+
+[tool.ruff.lint]
+select = [
+    "E",     # pycodestyle errors
+    "F",     # pyflakes
+    "W",     # pycodestyle warnings
+    "I",     # isort
+    "B",     # flake8-bugbear
+    "UP",    # pyupgrade (modern Python 3.12 syntax)
+    "ASYNC", # flake8-async (catches blocking calls inside async def!)
+    "S",     # flake8-bandit (security checks)
+    "SIM",   # flake8-simplify
+    "RUF",   # ruff-specific rules
+    "FAST",  # FastAPI-specific lint rules
+]
+ignore = [
+    "E501",   # handled by formatter
+    "RUF001", # Chinese fullwidth punctuation in UI error messages and DB comments
+    "RUF002", # Chinese fullwidth punctuation in docstrings
+    "RUF003", # Chinese fullwidth punctuation in code comments
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105", "S106"]
+"scripts/**/*.py" = ["S101"]
+
+# ---------------------------------------------------------------------------
+# Hard Gate 2: Mypy (strict static typing + Pydantic v2 plugin)
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# ---------------------------------------------------------------------------
+# Hard Gate 3: Import Linter (Architectural Layer Enforcement)
+# Matches TECH_SPEC.md Section 4.3
+# ---------------------------------------------------------------------------
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "Strict layered flow: api -> services -> providers/db -> domain"
+type = "layers"
+layers = [
+    "app.api",
+    "app.services",
+    "app.providers | app.db",
+    "app.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "API routers must not access db or providers directly (only api.deps wires sessions/providers)"
+type = "forbidden"
+allow_indirect_imports = true
+source_modules = [
+    "app.api.v1",
+]
+forbidden_modules = [
+    "app.db",
+    "app.providers",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain models stay framework- and IO-free"
+type = "forbidden"
+source_modules = [
+    "app.domain",
+]
+forbidden_modules = [
+    "app.api",
+    "app.services",
+    "app.db",
+    "app.providers",
+]
+
+[[tool.importlinter.contracts]]
+name = "Providers stay decoupled from API, services, and DB"
+type = "forbidden"
+source_modules = [
+    "app.providers",
+]
+forbidden_modules = [
+    "app.api",
+    "app.services",
+    "app.db",
+]
+
+# ---------------------------------------------------------------------------
+# Hard Gate 4: Pytest (async-first)
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-ra -q --strict-markers"
+markers = [
+    "integration: tests requiring PostgreSQL container",
+    "eval: AI prompt/schema evaluation suite",
+]

@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qingtu.local/contracts/realtime-events.schema.json",
+  "title": "QingTu Realtime Protocol Schema (SSE & WebSocket ASR)",
+  "description": "Shared contract for non-REST channels defined in TECH_SPEC.md Sections 6.1 and 9.2.",
+  "$defs": {
+    "sseStageEvent": {
+      "type": "object",
+      "description": "GET /v1/jobs/{id}/events -> event: stage",
+      "required": ["stage", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "type": "string",
+          "enum": ["outline", "days", "verify", "transit", "budget"]
+        },
+        "message": { "type": "string", "minLength": 1 }
+      }
+    },
+    "sseDayReadyEvent": {
+      "type": "object",
+      "description": "GET /v1/jobs/{id}/events -> event: day_ready",
+      "required": ["day_num", "title", "node_count"],
+      "additionalProperties": false,
+      "properties": {
+        "day_num": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "title": { "type": "string", "minLength": 1 },
+        "node_count": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "sseDoneEvent": {
+      "type": "object",
+      "description": "GET /v1/jobs/{id}/events -> event: done",
+      "required": ["trip_id", "total_cost"],
+      "additionalProperties": false,
+      "properties": {
+        "trip_id": { "type": "string", "format": "uuid" },
+        "total_cost": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "sseErrorEvent": {
+      "type": "object",
+      "description": "GET /v1/jobs/{id}/events -> event: error",
+      "required": ["code", "retryable"],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": ["LLM_TIMEOUT", "LLM_INVALID_OUTPUT", "CONTENT_BLOCKED", "INTERNAL_ERROR"]
+        },
+        "message": { "type": "string" },
+        "retryable": { "type": "boolean" }
+      }
+    },
+    "asrClientStart": {
+      "type": "object",
+      "description": "WSS /v1/asr/stream upstream text frame to begin PCM 16kHz/16bit/mono streaming",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "start" },
+        "sample_rate": { "type": "integer", "const": 16000 },
+        "format": { "const": "pcm_s16le" }
+      }
+    },
+    "asrClientStop": {
+      "type": "object",
+      "description": "WSS /v1/asr/stream upstream text frame to finalize stream",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "stop" }
+      }
+    },
+    "asrServerPartial": {
+      "type": "object",
+      "description": "WSS /v1/asr/stream downstream interim transcript",
+      "required": ["type", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "partial" },
+        "text": { "type": "string" }
+      }
+    },
+    "asrServerFinal": {
+      "type": "object",
+      "description": "WSS /v1/asr/stream downstream finalized transcript",
+      "required": ["type", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "final" },
+        "text": { "type": "string" }
+      }
+    },
+    "asrServerError": {
+      "type": "object",
+      "description": "WSS /v1/asr/stream downstream error frame",
+      "required": ["type", "code"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "error" },
+        "code": {
+          "type": "string",
+          "enum": ["ASR_UNAVAILABLE", "QUOTA_EXCEEDED", "TIMEOUT", "UNAUTHORIZED"]
+        },
+        "message": { "type": "string" }
+      }
+    }
+  }
+}

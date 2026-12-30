@@ -1,0 +1,76 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "server/**"
+      - "contracts/**"
+      - ".github/workflows/server-ci.yml"
+  pull_request:
+    paths:
+      - "server/**"
+      - "contracts/**"
+      - ".github/workflows/server-ci.yml"
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: qingtu
+          POSTGRES_PASSWORD: qingtu_ci_password
+          POSTGRES_DB: qingtu_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: Mypy strict type check
+        run: uv run mypy app
+
+      - name: Import-linter architecture check
+        run: uv run lint-imports
+
+      - name: Run Alembic migrations against PostgreSQL 16
+        env:
+          DATABASE_URL: postgresql+asyncpg://qingtu:qingtu_ci_password@127.0.0.1:5432/qingtu_ci
+        run: uv run alembic upgrade head
+
+      - name: Run pytest (unit + 60-case AI eval suite)
+        env:
+          DATABASE_URL: postgresql+asyncpg://qingtu:qingtu_ci_password@127.0.0.1:5432/qingtu_ci
+          APP_ENV: test
+        run: uv run pytest
+
+      - name: Build Docker image
+        working-directory: .
+        run: docker build -t qingtu-server:ci ./server

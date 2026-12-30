@@ -1,0 +1,74 @@
+<svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="welSky" x1="0" y1="0" x2="360" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#AEE0FE"/>
+      <stop offset="52%" stop-color="#DCF2FF"/>
+      <stop offset="100%" stop-color="#F5FBFF"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="294" cy="54" r="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="breeze1" x1="20" y1="128" x2="210" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="breeze2" x1="190" y1="142" x2="346" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="welHill1" x1="180" y1="126" x2="180" y2="225" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7BC8FA" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#C8EAFF" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="welHill2" x1="180" y1="152" x2="180" y2="225" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4EB2F5" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#9BD6FC" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="welSea" x1="180" y1="178" x2="180" y2="225" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38A3F1" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#7AC6FA" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Open glacier sky -->
+  <rect width="360" height="220" fill="url(#welSky)"/>
+
+  <!-- Warm sunlit halo in upper-right sky -->
+  <circle cx="294" cy="54" r="68" fill="url(#sunGlow)"/>
+  <circle cx="294" cy="54" r="24" fill="#FFFFFF" fill-opacity="0.82"/>
+
+  <!-- Soft drifting cloud puffs -->
+  <g fill="#FFFFFF" fill-opacity="0.72">
+    <ellipse cx="62" cy="64" rx="30" ry="10"/>
+    <ellipse cx="82" cy="58" rx="22" ry="9"/>
+    <ellipse cx="44" cy="67" rx="18" ry="7"/>
+  </g>
+  <g fill="#FFFFFF" fill-opacity="0.56">
+    <ellipse cx="268" cy="112" rx="28" ry="8.5"/>
+    <ellipse cx="288" cy="108" rx="18" ry="7"/>
+  </g>
+  <ellipse cx="144" cy="40" rx="20" ry="6" fill="#FFFFFF" fill-opacity="0.42"/>
+
+  <!-- Distant free companion birds soaring in upper sky -->
+  <path d="M232 68 Q238 62 244 67 Q250 62 256 68" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.78"/>
+  <path d="M254 84 Q258 80 262 83.5 Q266 80 270 84" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+  <path d="M98 92 Q102 88.5 106 91.5 Q110 88.5 114 92" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+
+  <!-- Delicate open-air breeze ribbons (completely detached & free-flowing) -->
+  <path d="M24 134 C76 118, 128 136, 206 116" stroke="url(#breeze1)" stroke-width="2" stroke-linecap="round"/>
+  <path d="M196 144 C244 132, 290 144, 344 126" stroke="url(#breeze2)" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Airy coastal hills & sunlit horizon -->
+  <path d="M-12 178 Q78 124 178 152 T372 134 L372 230 L-12 230 Z" fill="url(#welHill1)"/>
+  <path d="M-12 196 Q116 148 228 176 T372 162 L372 230 L-12 230 Z" fill="url(#welHill2)"/>
+  <path d="M-12 208 Q104 186 210 198 T372 188 L372 230 L-12 230 Z" fill="url(#welSea)"/>
+
+  <!-- Subtle sunlit sea shimmer & sky sparkles -->
+  <path d="M54 196 H102 M122 204 H164" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+  <path d="M226 42 L227.6 46.4 L232 48 L227.6 49.6 L226 54 L224.4 49.6 L220 48 L224.4 46.4 Z" fill="#FFFFFF" fill-opacity="0.82"/>
+  <circle cx="118" cy="116" r="2" fill="#FFFFFF" fill-opacity="0.65"/>
+</svg>

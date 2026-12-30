@@ -1,0 +1,42 @@
+# Hard lint & static analysis gate for QingTu Flutter app.
+# Backed by:
+#   - VeryGoodOpenSource/very_good_analysis
+#   - rrousselGit/riverpod (riverpod_lint)
+#
+# Ensure `very_good_analysis` and `riverpod_lint` are listed in `app/pubspec.yaml` dev_dependencies.
+
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "lib/gen/**"
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+  errors:
+    invalid_annotation_target: ignore # Required for freezed + json_serializable annotations
+    missing_required_param: error
+    missing_return: error
+    todo: warning
+
+linter:
+  rules:
+    # Practical balance for MVP while preserving strictness
+    public_member_api_docs: false
+    lines_longer_than_80_chars: false
+    always_use_package_imports: true
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    prefer_const_literals_to_create_immutables: true
+    avoid_print: true
+    cancel_subscriptions: true
+    close_sinks: true
+    unawaited_futures: true
+    use_build_context_synchronously: true

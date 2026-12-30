@@ -1,0 +1,23 @@
+<svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="kyotoSky" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D7EFFE"/>
+      <stop offset="55%" stop-color="#EAF6FF"/>
+      <stop offset="100%" stop-color="#F6FBFF"/>
+    </linearGradient>
+    <linearGradient id="kyotoMt1" x1="180" y1="68" x2="180" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#87CCFA" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#C5E6FD" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="kyotoMt2" x1="180" y1="90" x2="180" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#55B4F6" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#9BD4FB" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="150" fill="url(#kyotoSky)"/>
+  <circle cx="288" cy="46" r="24" fill="#FFFFFF" fill-opacity="0.72"/>
+  <path d="M-10 128 Q68 62 154 96 T370 84 L370 160 L-10 160 Z" fill="url(#kyotoMt1)"/>
+  <path d="M-10 142 Q96 86 206 114 T370 106 L370 160 L-10 160 Z" fill="url(#kyotoMt2)"/>
+  <path d="M236 92 H276 M242 100 H270 M247 92 V124 M265 92 V124" stroke="#2D8EDB" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>
+  <path d="M232 90 Q256 84 280 90" stroke="#2D8EDB" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+</svg>

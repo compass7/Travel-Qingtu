@@ -1,0 +1,239 @@
+{
+  "items": [
+    {
+      "slug": "altay",
+      "landmark_name": "阿勒泰地区布尔津五彩滩",
+      "aliases": [
+        "阿勒泰",
+        "新疆·阿勒泰",
+        "喀纳斯",
+        "禾木"
+      ],
+      "hero_file": "curated_altay_hero.webp",
+      "thumb_file": "curated_altay_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "beijing",
+      "landmark_name": "天坛公园",
+      "aliases": [
+        "北京",
+        "中国·北京"
+      ],
+      "hero_file": "curated_beijing_hero.webp",
+      "thumb_file": "curated_beijing_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "chengdu",
+      "landmark_name": "锦里古街",
+      "aliases": [
+        "成都",
+        "四川·成都"
+      ],
+      "hero_file": "curated_chengdu_hero.webp",
+      "thumb_file": "curated_chengdu_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "chongqing",
+      "landmark_name": "重庆动物园",
+      "aliases": [
+        "重庆",
+        "中国·重庆"
+      ],
+      "hero_file": "curated_chongqing_hero.webp",
+      "thumb_file": "curated_chongqing_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "dali",
+      "landmark_name": "无量山樱花谷",
+      "aliases": [
+        "大理",
+        "云南·大理",
+        "洱海"
+      ],
+      "hero_file": "curated_dali_hero.webp",
+      "thumb_file": "curated_dali_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "guilin",
+      "landmark_name": "龙潭码头",
+      "aliases": [
+        "桂林",
+        "广西·桂林",
+        "阳朔"
+      ],
+      "hero_file": "curated_guilin_hero.webp",
+      "thumb_file": "curated_guilin_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "hangzhou",
+      "landmark_name": "西溪国家湿地公园",
+      "aliases": [
+        "杭州",
+        "浙江·杭州",
+        "西湖"
+      ],
+      "hero_file": "curated_hangzhou_hero.webp",
+      "thumb_file": "curated_hangzhou_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "iceland",
+      "landmark_name": "教会山与瀑布",
+      "aliases": [
+        "冰岛",
+        "雷克雅未克",
+        "iceland"
+      ],
+      "hero_file": "curated_iceland_hero.webp",
+      "thumb_file": "curated_iceland_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "kyoto",
+      "landmark_name": "东山八坂塔",
+      "aliases": [
+        "京都",
+        "日本·京都",
+        "kyoto"
+      ],
+      "hero_file": "curated_kyoto_hero.webp",
+      "thumb_file": "curated_kyoto_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "lijiang",
+      "landmark_name": "玉龙雪山国家级风景名胜区",
+      "aliases": [
+        "丽江",
+        "云南·丽江"
+      ],
+      "hero_file": "curated_lijiang_hero.webp",
+      "thumb_file": "curated_lijiang_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "okinawa",
+      "landmark_name": "古宇利跨海大桥",
+      "aliases": [
+        "冲绳",
+        "日本·冲绳",
+        "那霸",
+        "okinawa"
+      ],
+      "hero_file": "curated_okinawa_hero.webp",
+      "thumb_file": "curated_okinawa_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "osaka",
+      "landmark_name": "大阪城天守阁",
+      "aliases": [
+        "大阪",
+        "日本·大阪",
+        "osaka"
+      ],
+      "hero_file": "curated_osaka_hero.webp",
+      "thumb_file": "curated_osaka_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "qingdao",
+      "landmark_name": "八大关风景区",
+      "aliases": [
+        "青岛",
+        "山东·青岛"
+      ],
+      "hero_file": "curated_qingdao_hero.webp",
+      "thumb_file": "curated_qingdao_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "quanzhou",
+      "landmark_name": "泉州少林寺",
+      "aliases": [
+        "泉州",
+        "福建·泉州"
+      ],
+      "hero_file": "curated_quanzhou_hero.webp",
+      "thumb_file": "curated_quanzhou_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "sanya",
+      "landmark_name": "亚龙湾国家旅游度假区",
+      "aliases": [
+        "三亚",
+        "海南·三亚"
+      ],
+      "hero_file": "curated_sanya_hero.webp",
+      "thumb_file": "curated_sanya_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "shanghai",
+      "landmark_name": "外滩-陈毅塑像",
+      "aliases": [
+        "上海",
+        "中国·上海"
+      ],
+      "hero_file": "curated_shanghai_hero.webp",
+      "thumb_file": "curated_shanghai_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "switzerland",
+      "landmark_name": "因特拉肯与少女峰",
+      "aliases": [
+        "瑞士",
+        "因特拉肯",
+        "少女峰",
+        "苏黎世",
+        "switzerland"
+      ],
+      "hero_file": "curated_switzerland_hero.webp",
+      "thumb_file": "curated_switzerland_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "tokyo",
+      "landmark_name": "东京塔与富士山",
+      "aliases": [
+        "东京",
+        "日本·东京",
+        "tokyo"
+      ],
+      "hero_file": "curated_tokyo_hero.webp",
+      "thumb_file": "curated_tokyo_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "xiamen",
+      "landmark_name": "鼓浪屿风景名胜区",
+      "aliases": [
+        "厦门",
+        "福建·厦门",
+        "鼓浪屿"
+      ],
+      "hero_file": "curated_xiamen_hero.webp",
+      "thumb_file": "curated_xiamen_thumb.webp",
+      "source": "curated"
+    },
+    {
+      "slug": "xian",
+      "landmark_name": "华清宫",
+      "aliases": [
+        "西安",
+        "陕西·西安"
+      ],
+      "hero_file": "curated_xian_hero.webp",
+      "thumb_file": "curated_xian_thumb.webp",
+      "source": "curated"
+    }
+  ]
+}

@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>晴途 QingTu · 后端数据库表结构图 (PostgreSQL 16)</title>
+  <style>
+    :root {
+      --primary: #38A3F1;
+      --primary-600: #1F87D8;
+      --primary-tint: #E2F2FE;
+      --canvas: #F5FAFE;
+      --surface: #FFFFFF;
+      --ink: #152C42;
+      --ink-sub: #5B748B;
+      --border: #D9E8F5;
+      --border-strong: #B6D4EE;
+
+      /* 4 Domain Colors */
+      --dom-auth: #6457C9;
+      --dom-auth-bg: #F3F1FD;
+      --dom-trips: #1C82D4;
+      --dom-trips-bg: #EBF6FF;
+      --dom-ai: #138A72;
+      --dom-ai-bg: #EAF8F4;
+      --dom-quota: #C87114;
+      --dom-quota-bg: #FEF5EB;
+
+      --shadow-sm: 0 2px 8px rgba(21, 44, 66, 0.06);
+      --shadow-md: 0 8px 24px rgba(21, 44, 66, 0.10);
+      --shadow-lg: 0 14px 36px rgba(28, 130, 212, 0.18);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      overflow: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      height: 60px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 16px;
+      position: relative;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #55B4F6, #1F87D8);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(56, 163, 241, 0.35);
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ink-sub);
+      margin-top: 1px;
+    }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-sub);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .pill:hover { border-color: var(--primary); color: var(--ink); }
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(56, 163, 241, 0.28);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .search-box {
+      position: relative;
+    }
+    .search-box input {
+      width: 190px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      padding: 0 12px 0 30px;
+      font-size: 12px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-box input:focus { border-color: var(--primary); background: #fff; }
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-sub);
+      pointer-events: none;
+    }
+    .btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary-600); background: var(--primary-tint); }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      height: calc(100vh - 60px);
+      position: relative;
+    }
+
+    .canvas-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--canvas);
+      background-image:
+        radial-gradient(circle at 1px 1px, #CFE3F4 1px, transparent 0);
+      background-size: 24px 24px;
+      cursor: grab;
+    }
+    .canvas-viewport.panning { cursor: grabbing; }
+
+    .stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 2150px;
+      height: 1920px;
+      transform-origin: 0 0;
+    }
+
+    /* SVG Relationship Layer */
+    svg.relations-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .rel-path {
+      fill: none;
+      stroke: #9BBAD6;
+      stroke-width: 1.75;
+      transition: stroke 0.2s, stroke-width 0.2s, opacity 0.2s;
+    }
+    .rel-path.set-null {
+      stroke-dasharray: 5 4;
+    }
+    .rel-path.highlight {
+      stroke: var(--primary-600);
+      stroke-width: 2.8;
+      opacity: 1 !important;
+    }
+    .rel-path.dimmed { opacity: 0.16; }
+
+    .rel-label-bg {
+      fill: #FFFFFF;
+      stroke: #D9E8F5;
+      stroke-width: 1;
+    }
+    .rel-label-text {
+      font-size: 10px;
+      font-weight: 600;
+      fill: #5B748B;
+    }
+    .rel-group.dimmed { opacity: 0.14; }
+    .rel-group.highlight .rel-label-bg {
+      fill: var(--primary-tint);
+      stroke: var(--primary);
+    }
+    .rel-group.highlight .rel-label-text {
+      fill: var(--primary-600);
+    }
+
+    /* Table Card */
+    .table-card {
+      position: absolute;
+      width: 332px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      user-select: none;
+      transition: box-shadow 0.18s, border-color 0.18s, opacity 0.2s;
+      overflow: hidden;
+    }
+    .table-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+      z-index: 12;
+    }
+    .table-card.selected {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-lg);
+      z-index: 15;
+    }
+    .table-card.connected {
+      border-color: #79C1F6;
+      box-shadow: var(--shadow-md);
+      z-index: 11;
+    }
+    .table-card.dimmed { opacity: 0.24; }
+    .table-card.dragging {
+      cursor: grabbing;
+      z-index: 25;
+      box-shadow: 0 18px 40px rgba(21, 44, 66, 0.20);
+    }
+
+    .table-header {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: grab;
+      border-bottom: 1px solid var(--border);
+    }
+    .table-card[data-domain="auth"] .table-header { background: var(--dom-auth-bg); border-top: 3px solid var(--dom-auth); }
+    .table-card[data-domain="trips"] .table-header { background: var(--dom-trips-bg); border-top: 3px solid var(--dom-trips); }
+    .table-card[data-domain="ai"] .table-header { background: var(--dom-ai-bg); border-top: 3px solid var(--dom-ai); }
+    .table-card[data-domain="quota"] .table-header { background: var(--dom-quota-bg); border-top: 3px solid var(--dom-quota); }
+
+    .table-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .table-cn {
+      font-size: 11px;
+      color: var(--ink-sub);
+      margin-top: 2px;
+    }
+    .table-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .table-card[data-domain="auth"] .table-badge { background: rgba(100,87,201,0.14); color: var(--dom-auth); }
+    .table-card[data-domain="trips"] .table-badge { background: rgba(28,130,212,0.14); color: var(--dom-trips); }
+    .table-card[data-domain="ai"] .table-badge { background: rgba(19,138,114,0.14); color: var(--dom-ai); }
+    .table-card[data-domain="quota"] .table-badge { background: rgba(200,113,20,0.14); color: var(--dom-quota); }
+
+    .col-list {
+      padding: 4px 0;
+    }
+    .col-row {
+      display: flex;
+      flex-direction: column;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      gap: 2px;
+      border-bottom: 1px dashed rgba(217, 232, 245, 0.55);
+    }
+    .col-row:last-child { border-bottom: none; }
+    .col-row.match { background: #FFF7D6; }
+    .col-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .col-note {
+      font-size: 10.5px;
+      color: var(--ink-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-left: 2px;
+    }
+    .col-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .col-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .col-type {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: var(--ink-sub);
+      flex-shrink: 0;
+    }
+    .key-tag {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+    .k-pk { background: #FEF0C7; color: #B54708; }
+    .k-fk { background: #E2F2FE; color: #1F87D8; }
+    .k-uk { background: #ECE9FE; color: #5925DC; }
+    .k-jb { background: #D1FADF; color: #027A48; }
+
+    /* Inspector Panel */
+    .inspector {
+      width: 390px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+      box-shadow: -4px 0 20px rgba(21, 44, 66, 0.05);
+    }
+    .inspector-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #F8FCFF 0%, #FFFFFF 100%);
+    }
+    .inspector-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .inspector-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .inspector-desc {
+      margin-top: 6px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-sub);
+    }
+    .inspector-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 18px 24px;
+    }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-sub);
+      margin: 16px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sec-title:first-child { margin-top: 0; }
+
+    .detail-col {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 6px;
+      background: #FCFDFE;
+    }
+    .detail-col-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .detail-col-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .detail-col-type {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--primary-600);
+      background: var(--primary-tint);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+    .detail-col-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .mini-chip {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #EFF5FA;
+      color: var(--ink-sub);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .detail-col-note {
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--ink-sub);
+      line-height: 1.45;
+    }
+
+    .idx-item {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      background: #F5FAFE;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    pre.ddl-box {
+      background: #102336;
+      color: #DCEEFF;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Floating Legend & Zoom Bar */
+    .legend-bar {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--ink-sub);
+      box-shadow: var(--shadow-sm);
+      z-index: 18;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .line-solid { width: 22px; height: 2px; background: #1F87D8; }
+    .line-dashed { width: 22px; height: 0; border-top: 2px dashed #5B748B; }
+
+    .zoom-bar {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+      z-index: 18;
+    }
+    .zoom-bar button {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .zoom-bar button:hover { background: var(--primary-tint); color: var(--primary-600); }
+    .zoom-val {
+      font-size: 11.5px;
+      font-weight: 700;
+      min-width: 42px;
+      text-align: center;
+      color: var(--ink-sub);
+    }
+
+    @media (max-width: 1024px) {
+      .inspector { width: 320px; }
+      .filters { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">晴途 QingTu · 数据库表结构图</div>
+        <div class="brand-sub">PostgreSQL 16 (PG-Only MVP) · 15 张核心表 · 全字段中文注解 · 可拖拽 / 点击查看 DDL</div>
+      </div>
+    </div>
+
+    <div class="filters" id="domainFilters">
+      <button class="pill active" data-filter="all">全部 (12)</button>
+      <button class="pill" data-filter="auth"><span class="dot" style="background:var(--dom-auth)"></span>账号认证 (2)</button>
+      <button class="pill" data-filter="trips"><span class="dot" style="background:var(--dom-trips)"></span>行程核心 (4)</button>
+      <button class="pill" data-filter="ai"><span class="dot" style="background:var(--dom-ai)"></span>AI 与地图 (4)</button>
+      <button class="pill" data-filter="quota"><span class="dot" style="background:var(--dom-quota)"></span>限额与埋点 (2)</button>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="searchInput" type="text" placeholder="搜索表名或字段名..." />
+      </div>
+      <button class="btn" id="resetBtn">重置布局</button>
+      <button class="btn" id="copyAllBtn">复制完整 DDL</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="canvas-viewport" id="viewport">
+      <div class="stage" id="stage">
+        <svg class="relations-layer" id="relationsSvg">
+          <defs>
+            <marker id="arrow-fk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#9BBAD6" />
+            </marker>
+            <marker id="arrow-fk-hi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1F87D8" />
+            </marker>
+          </defs>
+        </svg>
+      </div>
+
+      <div class="legend-bar">
+        <span class="legend-item"><span class="line-solid"></span> ON DELETE CASCADE (强归属级联清数)</span>
+        <span class="legend-item"><span class="line-dashed"></span> ON DELETE SET NULL (注销匿名化保留统计)</span>
+        <span class="legend-item"><span class="key-tag k-pk">PK</span> 主键</span>
+        <span class="legend-item"><span class="key-tag k-fk">FK</span> 外键</span>
+        <span class="legend-item"><span class="key-tag k-uk">UK</span> 唯一</span>
+        <span class="legend-item"><span class="key-tag k-jb">JSONB</span> 半结构化</span>
+      </div>
+
+      <div class="zoom-bar">
+        <button id="zoomOutBtn" title="缩小">−</button>
+        <span class="zoom-val" id="zoomVal">86%</span>
+        <button id="zoomInBtn" title="放大">+</button>
+      </div>
+    </section>
+
+    <aside class="inspector" id="inspector">
+      <div class="inspector-head">
+        <div class="inspector-title-row">
+          <div class="inspector-title" id="insName">trips</div>
+          <span class="pill" id="insDomain" style="pointer-events:none;font-size:11px;padding:3px 9px;">行程核心</span>
+        </div>
+        <div class="inspector-desc" id="insDesc">点击左侧任意数据表，查看字段约束、索引、外键关系与可执行 PostgreSQL 16 DDL。</div>
+      </div>
+      <div class="inspector-body" id="insBody"></div>
+    </aside>
+  </main>
+
+  <script>
+    const DOMAIN_META = {
+      auth:  { label: '账号认证域', color: '#6457C9' },
+      trips: { label: '行程核心域', color: '#1C82D4' },
+      ai:    { label: 'AI 与地图域', color: '#138A72' },
+      quota: { label: '限额与埋点域', color: '#C87114' }
+    };
+
+    const TABLES = [
+      {
+        id: 'users',
+        cn: '用户表（游客 + 手机号账号）',
+        domain: 'auth',
+        x: 50, y: 40,
+        desc: '承载匿名设备游客账号与手机号验证码登录账号，支持游客原地转正与跨设备合并行程。DELETE /v1/me 触发全域级联清数或匿名化。',
+        columns: [
+          { name: 'id', type: 'uuid', keys: ['PK'], constraints: ['DEFAULT gen_random_uuid()'], note: '用户全局唯一 ID' },
+          { name: 'device_id', type: 'text', keys: ['UK'], constraints: ['NULLABLE', 'len 8..128'], note: '客户端设备标识（部分唯一索引）' },
+          { name: 'phone', type: 'text', keys: ['UK'], constraints: ['NULLABLE'], note: '用户手机号 E.164 如 +86138…（部分唯一索引）' },
+          { name: 'auth_type', type: 'text', keys: [], constraints: ["DEFAULT 'guest'", "IN ('guest','phone')"], note: '认证类型（游客 / 手机号登录）' },
+          { name: 'nickname', type: 'text', keys: [], constraints: ["DEFAULT '晴途旅行家'", 'len 1..32'], note: '用户展示昵称' },
+          { name: 'avatar_preset', type: 'text', keys: [], constraints: ["DEFAULT 'bird'"], note: '预设头像主题键（6款）' },
+          { name: 'consent_version', type: 'text', keys: [], constraints: ['NULLABLE'], note: '用户同意的隐私政策版本号（合规留痕）' },
+          { name: 'consented_at', type: 'timestamptz', keys: [], constraints: ['NULLABLE'], note: '用户同意隐私政策时间（UTC）' },
+          { name: 'created_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL', 'DEFAULT now()'], note: '注册时间（UTC）' },
+          { name: 'updated_at', type: 'timestamptz', keys: [], constraints: ['TRIGGER'], note: '资料更新时间（UTC）' },
+          { name: 'deleted_at', type: 'timestamptz', keys: [], constraints: ['NULLABLE'], note: '软注销标记' }
+        ],
+        indexes: [
+          'PRIMARY KEY (id)',
+          'UNIQUE INDEX users_device_id_uk ON users(device_id) WHERE device_id IS NOT NULL',
+          'UNIQUE INDEX users_phone_uk ON users(phone) WHERE phone IS NOT NULL'
+        ]
+      },
+      {
+        id: 'refresh_tokens',
+        cn: '刷新令牌表（30天轮换）',
+        domain: 'auth',
+        x: 50, y: 520,
+        desc: '存储 Refresh Token 的 SHA-256 哈希，支持令牌轮换链（replaced_by）、退出吊销与重放攻击检测，绝不存明文。',
+        columns: [
+          { name: 'id', type: 'uuid', keys: ['PK'], constraints: ['DEFAULT gen_random_uuid()'], note: '令牌记录 ID' },
+          { name: 'user_id', type: 'uuid', keys: ['FK'], constraints: ['NOT NULL', 'ON DELETE CASCADE'], note: '所属用户' },
+          { name: 'token_hash', type: 'text', keys: ['UK'], constraints: ['NOT NULL'], note: 'Refresh Token SHA-256 哈希' },
+          { name: 'replaced_by', type: 'uuid', keys: ['FK'], constraints: ['ON DELETE SET NULL'], note: '轮换后的新令牌 ID（自引用）' },
+          { name: 'expires_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '过期时间（签发 + 30 天）' },
+          { name: 'revoked_at', type: 'timestamptz', keys: [], constraints: ['NULLABLE'], note: '吊销时间' },
+          { name: 'created_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '签发时间' }
+        ],
+        indexes: [
+          'UNIQUE (token_hash)',
+          'INDEX refresh_tokens_user_active_idx ON refresh_tokens(user_id, expires_at) WHERE revoked_at IS NULL'
+        ]
+      },
+      {
+        id: 'user_preferences',
+        cn: '用户常驻出行偏好表（1:1）',
+        domain: 'auth',
+        x: 50, y: 860,
+        desc: '存储「我的」页面常驻出行偏好（节奏、默认与自定义习惯、出发城市、预算档位），新建行程自动带入；PUT /v1/me/preferences 原子 Upsert。',
+        columns: [
+          { name: 'user_id', type: 'uuid', keys: ['PK', 'FK'], constraints: ['ON DELETE CASCADE'], note: '所属用户 ID（1:1 主键兼外键）' },
+          { name: 'default_rhythm', type: 'text', keys: [], constraints: ["DEFAULT '松弛慢游'"], note: '默认节奏（松弛慢游/张弛有度/高效打卡）' },
+          { name: 'default_habits', type: 'text[]', keys: [], constraints: ['NOT NULL'], note: '启用中的常驻习惯标签数组' },
+          { name: 'custom_habits', type: 'text[]', keys: [], constraints: ["DEFAULT '{}'"], note: '用户新增的自定义习惯数组' },
+          { name: 'home_city', type: 'text', keys: [], constraints: ["DEFAULT '上海'", 'len 1..32'], note: '常驻出发城市' },
+          { name: 'budget_tier', type: 'text', keys: [], constraints: ["DEFAULT '舒适品质'"], note: '常用预算档位（4档）' },
+          { name: 'updated_at', type: 'timestamptz', keys: [], constraints: ['TRIGGER'], note: '偏好最近更新时间（UTC）' }
+        ],
+        indexes: [
+          'PRIMARY KEY (user_id)'
+        ]
+      },
+      {
+        id: 'user_inspirations',
+        cn: '用户收藏灵感路线表',
+        domain: 'auth',
+        x: 50, y: 1200,
+        desc: '存储「我的」页面收藏的灵感路线，支持从行程详情页一键收藏、一键套用至确认页、删除及恢复默认精选灵感。',
+        columns: [
+          { name: 'id', type: 'uuid', keys: ['PK'], constraints: ['DEFAULT gen_random_uuid()'], note: '收藏灵感唯一 ID' },
+          { name: 'user_id', type: 'uuid', keys: ['FK'], constraints: ['NOT NULL', 'ON DELETE CASCADE'], note: '所属用户 ID' },
+          { name: 'template_key', type: 'text', keys: ['UK'], constraints: ['NULLABLE'], note: '模板/来源行程键（按用户去重）' },
+          { name: 'destination', type: 'text', keys: [], constraints: ['NOT NULL'], note: '目的地名称' },
+          { name: 'days_count', type: 'smallint', keys: [], constraints: ['CHECK 1..10'], note: '行程天数' },
+          { name: 'budget', type: 'integer', keys: [], constraints: ['CHECK >= 0'], note: '预估预算（整数 CNY 元）' },
+          { name: 'companions', type: 'text', keys: [], constraints: ['NOT NULL'], note: '同行人类型' },
+          { name: 'rhythm', type: 'text', keys: [], constraints: ['NOT NULL'], note: '推荐出行节奏' },
+          { name: 'art_key', type: 'text', keys: [], constraints: ["DEFAULT 'custom'"], note: '封面插画键' },
+          { name: 'tagline', type: 'text', keys: [], constraints: ["DEFAULT ''"], note: '一句话亮点介绍' },
+          { name: 'styles', type: 'text[]', keys: [], constraints: ["DEFAULT '{}'"], note: '风格兴趣标签数组' },
+          { name: 'cover_image_url', type: 'text', keys: [], constraints: ['NULLABLE'], note: '目的地地标大卡横幅图（960x360 WebP）' },
+          { name: 'thumb_image_url', type: 'text', keys: [], constraints: ['NULLABLE'], note: '目的地地标方形缩略图（200x200 WebP）' },
+          { name: 'created_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '收藏时间（UTC）' }
+        ],
+        indexes: [
+          'INDEX user_inspirations_user_created_idx ON user_inspirations(user_id, created_at DESC)',
+          'UNIQUE INDEX user_inspirations_user_template_uk ON user_inspirations(user_id, template_key) WHERE template_key IS NOT NULL'
+        ]
+      },
+      {
+        id: 'trips',
+        cn: '行程主表',
+        domain: 'trips',
+        x: 470, y: 40,
+        desc: '对应 TripSummary / TripDetail 顶层结构。内置 version 乐观锁（If-Match）与 deleted_at 软删除（30天可恢复）。',
+        columns: [
+          { name: 'id', type: 'uuid', keys: ['PK'], constraints: ['DEFAULT gen_random_uuid()'], note: '行程 ID' },
+          { name: 'user_id', type: 'uuid', keys: ['FK'], constraints: ['NOT NULL', 'ON DELETE CASCADE'], note: '所属用户' },
+          { name: 'destination', type: 'text', keys: [], constraints: ['NOT NULL'], note: '目的地（如"日本 · 冲绳"）' },
+          { name: 'city_code', type: 'text', keys: [], constraints: ['NULLABLE'], note: '高德城市编码（海外可空）' },
+          { name: 'is_domestic', type: 'boolean', keys: [], constraints: ['DEFAULT true'], note: '是否国内目的地（决定是否走 POI 校验）' },
+          { name: 'start_date', type: 'date', keys: [], constraints: ['NULLABLE'], note: '出发日期' },
+          { name: 'days_count', type: 'smallint', keys: [], constraints: ['CHECK 1..10'], note: '出行天数' },
+          { name: 'companions', type: 'text', keys: [], constraints: ['NOT NULL'], note: '同行人画像' },
+          { name: 'rhythm', type: 'text', keys: [], constraints: ['NOT NULL'], note: '行程节奏' },
+          { name: 'budget', type: 'integer', keys: [], constraints: ['CHECK >= 0'], note: '目标预算（整数 CNY 元）' },
+          { name: 'total_cost', type: 'integer', keys: [], constraints: ['DEFAULT 0', 'CHECK >= 0'], note: '当前行程预估总花费（整数 CNY 元）' },
+          { name: 'styles', type: 'text[]', keys: [], constraints: ["DEFAULT '{}'"], note: '兴趣风格标签数组' },
+          { name: 'constraints', type: 'text[]', keys: [], constraints: ["DEFAULT '{}'"], note: '个性化约束（如"不想早起"）' },
+          { name: 'tagline', type: 'text', keys: [], constraints: ['NULLABLE'], note: '一句话亮点摘要' },
+          { name: 'cover_image_url', type: 'text', keys: [], constraints: ['NULLABLE'], note: '目的地地标大卡横幅图（960x360 WebP）' },
+          { name: 'thumb_image_url', type: 'text', keys: [], constraints: ['NULLABLE'], note: '目的地地标方形缩略图（200x200 WebP）' },
+          { name: 'input_source', type: 'text', keys: [], constraints: ["IN ('voice','text')"], note: '输入方式' },
+          { name: 'raw_input', type: 'text', keys: [], constraints: ['len <= 1000'], note: '用户原话或 ASR 转写' },
+          { name: 'status', type: 'text', keys: [], constraints: ["'generating'|'ready'|'failed'"], note: '生成状态' },
+          { name: 'version', type: 'integer', keys: [], constraints: ['DEFAULT 1', 'CHECK >= 1'], note: '乐观锁版本号' },
+          { name: 'created_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '创建时间' },
+          { name: 'updated_at', type: 'timestamptz', keys: [], constraints: ['TRIGGER'], note: '更新时间' },
+          { name: 'deleted_at', type: 'timestamptz', keys: [], constraints: ['NULLABLE'], note: '软删除时间' }
+        ],
+        indexes: [
+          'INDEX trips_user_created_idx ON trips(user_id, created_at DESC) WHERE deleted_at IS NULL',
+          'INDEX trips_deleted_purge_idx ON trips(deleted_at) WHERE deleted_at IS NOT NULL'
+        ]
+      },
+      {
+        id: 'trip_days',
+        cn: '分天日程表',
+        domain: 'trips',
+        x: 910, y: 40,
+        desc: '对应 TripDay，每份行程包含 1–10 天日程，支持按天切换与生成任务断线回放 completed_days。',
+        columns: [
+          { name: 'id', type: 'uuid', keys: ['PK'], constraints: ['DEFAULT gen_random_uuid()'], note: '日程 ID' },
+          { name: 'trip_id', type: 'uuid', keys: ['FK', 'UK'], constraints: ['NOT NULL', 'ON DELETE CASCADE'], note: '所属行程' },
+          { name: 'day_num', type: 'smallint', keys: ['UK'], constraints: ['CHECK 1..10'], note: '第几天（联合唯一）' },
+          { name: 'title', type: 'text', keys: [], constraints: ['NOT NULL'], note: '当日主题' },
+          { name: 'area', type: 'text', keys: [], constraints: ['NULLABLE'], note: '大纲规划出的当日核心片区' },
+          { name: 'pace_note', type: 'text', keys: [], constraints: ['NULLABLE'], note: '当日节奏说明' },
+          { name: 'distance_note', type: 'text', keys: [], constraints: ['NULLABLE'], note: '里程与动线说明' },
+          { name: 'status', type: 'text', keys: [], constraints: ["'pending'|'generating'|'ready'|'failed'"], note: '当天生成状态（支持单天失败重试）' },
+          { name: 'error_code', type: 'text', keys: [], constraints: ['NULLABLE'], note: '单天生成失败错误码' },
+          { name: 'created_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '创建时间' },
+          { name: 'updated_at', type: 'timestamptz', keys: [], constraints: ['TRIGGER'], note: '更新时间' }
+        ],
+        indexes: [
+          'CONSTRAINT trip_days_trip_day_uk UNIQUE (trip_id, day_num)'
+        ]
+      },
+      {
+        id: 'trip_nodes',
+        cn: '行程节点表（时间轴）',
+        domain: 'trips',
+        x: 1350, y: 40,
+        desc: '对应 TripNode。使用可延迟唯一约束支持单事务无冲突调序；user_modified 保护用户手改不被 AI 覆盖；alternatives 存 1–3 个备选。',
+        columns: [
+          { name: 'id', type: 'uuid', keys: ['PK'], constraints: ['DEFAULT gen_random_uuid()'], note: '节点 ID' },
+          { name: 'day_id', type: 'uuid', keys: ['FK', 'UK'], constraints: ['NOT NULL', 'ON DELETE CASCADE'], note: '所属日程' },
+          { name: 'position', type: 'integer', keys: ['UK'], constraints: ['CHECK >= 0', 'DEFERRABLE'], note: '当天排序序号' },
+          { name: 'start_time', type: 'time', keys: [], constraints: ['NOT NULL'], note: '开始时间 HH:MM' },
+          { name: 'category', type: 'text', keys: [], constraints: ["'sight'|'food'|'transit'|'stay'"], note: '节点类别' },
+          { name: 'title', type: 'text', keys: [], constraints: ['NOT NULL'], note: '节点名称' },
+          { name: 'area', type: 'text', keys: [], constraints: ['NULLABLE'], note: '所在片区（用于 POI 校验与排序）' },
+          { name: 'description', type: 'text', keys: [], constraints: ['NULLABLE'], note: '亮点说明' },
+          { name: 'duration_min', type: 'integer', keys: [], constraints: ['CHECK >= 0'], note: '建议时长（分钟）' },
+          { name: 'cost', type: 'integer', keys: [], constraints: ['DEFAULT 0', 'CHECK >= 0'], note: '参考花费（整数 CNY 元）' },
+          { name: 'transit_to_next', type: 'text', keys: [], constraints: ['NULLABLE'], note: '至下一站交通衔接' },
+          { name: 'transit_estimated', type: 'boolean', keys: [], constraints: ['DEFAULT false'], note: '交通耗时是否为直线距离估算值' },
+          { name: 'note', type: 'text', keys: [], constraints: ['NULLABLE'], note: '用户备注' },
+          { name: 'poi_id', type: 'text', keys: [], constraints: ['NULLABLE'], note: '高德标准 POI ID' },
+          { name: 'lat', type: 'double', keys: [], constraints: ['CHECK -90..90'], note: '纬度' },
+          { name: 'lng', type: 'double', keys: [], constraints: ['CHECK -180..180'], note: '经度' },
+          { name: 'verified', type: 'boolean', keys: [], constraints: ['DEFAULT false'], note: 'POI 校验状态' },
+          { name: 'user_modified', type: 'boolean', keys: [], constraints: ['DEFAULT false'], note: '用户手动编辑保护锁' },
+          { name: 'alternatives', type: 'jsonb', keys: ['JB'], constraints: ["DEFAULT '[]'"], note: '1–3 个同区域备选方案' },
+          { name: 'created_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '创建时间' },
+          { name: 'updated_at', type: 'timestamptz', keys: [], constraints: ['TRIGGER'], note: '更新时间' }
+        ],
+        indexes: [
+          'CONSTRAINT trip_nodes_day_position_uk UNIQUE (day_id, position) DEFERRABLE INITIALLY DEFERRED'
+        ]
+      },
+      {
+        id: 'trip_edit_snapshots',
+        cn: 'AI 改写撤销快照表（契约补全）',
+        domain: 'trips',
+        x: 910, y: 580,
+        desc: '支撑 POST /v1/trips/{id}/ai-edit 返回 undo_token 与 POST /v1/trips/{id}/undo 在多 Uvicorn Worker 无状态架构下原子回滚。',
+        columns: [
+          { name: 'id', type: 'uuid', keys: ['PK'], constraints: ['DEFAULT gen_random_uuid()'], note: '快照 ID（即 undo_token）' },
+          { name: 'trip_id', type: 'uuid', keys: ['FK'], constraints: ['NOT NULL', 'ON DELETE CASCADE'], note: '所属行程' },
+          { name: 'day_id', type: 'uuid', keys: ['FK'], constraints: ['NOT NULL', 'ON DELETE CASCADE'], note: '改写目标日程' },
+          { name: 'base_version', type: 'integer', keys: [], constraints: ['CHECK >= 1'], note: '改写前行程版本' },
+          { name: 'applied_version', type: 'integer', keys: [], constraints: ['CHECK > base_version'], note: '改写后行程版本' },
+          { name: 'instruction', type: 'text', keys: [], constraints: ['len <= 500'], note: '用户追问指令' },
+          { name: 'snapshot_payload', type: 'jsonb', keys: ['JB'], constraints: ['NOT NULL'], note: '改写前当天完整日程与节点快照' },
+          { name: 'ops_payload', type: 'jsonb', keys: ['JB'], constraints: ["DEFAULT '[]'"], note: 'AI 执行的增量操作列表' },
+          { name: 'used_at', type: 'timestamptz', keys: [], constraints: ['NULLABLE'], note: '撤销消费时间（防重复撤销）' },
+          { name: 'expires_at', type: 'timestamptz', keys: [], constraints: ['DEFAULT now()+24h'], note: '快照过期时间' },
+          { name: 'created_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '创建时间' }
+        ],
+        indexes: [
+          'INDEX trip_edit_snapshots_trip_idx ON trip_edit_snapshots(trip_id, created_at DESC)',
+          'INDEX trip_edit_snapshots_expires_idx ON trip_edit_snapshots(expires_at)'
+        ]
+      },
+      {
+        id: 'generation_jobs',
+        cn: '异步行程生成任务表',
+        domain: 'ai',
+        x: 470, y: 1060,
+        desc: '记录行程异步生成流水线状态、阶段与幂等键。通过 UNIQUE(user_id, idempotency_key) 防止弱网重复触发，支撑 SSE 断线补偿。',
+        columns: [
+          { name: 'id', type: 'uuid', keys: ['PK'], constraints: ['DEFAULT gen_random_uuid()'], note: '任务 ID (job_id)' },
+          { name: 'trip_id', type: 'uuid', keys: ['FK'], constraints: ['NOT NULL', 'ON DELETE CASCADE'], note: '关联行程' },
+          { name: 'user_id', type: 'uuid', keys: ['FK', 'UK'], constraints: ['NOT NULL', 'ON DELETE CASCADE'], note: '发起用户' },
+          { name: 'status', type: 'text', keys: [], constraints: ["'running'|'succeeded'|'failed'|'canceled'"], note: '任务状态' },
+          { name: 'stage', type: 'text', keys: [], constraints: ["'outline'|'days'|'verify'|'transit'|'budget'"], note: '当前阶段' },
+          { name: 'error_code', type: 'text', keys: [], constraints: ['NULLABLE'], note: '失败统一错误码' },
+          { name: 'idempotency_key', type: 'text', keys: ['UK'], constraints: ['NOT NULL', 'len 8..128'], note: '幂等键（联合唯一）' },
+          { name: 'prompt_version', type: 'text', keys: [], constraints: ['NULLABLE'], note: '主提示词版本（如 gen_day@v1）' },
+          { name: 'started_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '开始时间' },
+          { name: 'updated_at', type: 'timestamptz', keys: [], constraints: ['TRIGGER'], note: '阶段心跳时间' },
+          { name: 'finished_at', type: 'timestamptz', keys: [], constraints: ['NULLABLE'], note: '结束时间' }
+        ],
+        indexes: [
+          'CONSTRAINT generation_jobs_user_idem_uk UNIQUE (user_id, idempotency_key)',
+          'INDEX generation_jobs_trip_idx ON generation_jobs(trip_id)',
+          "INDEX generation_jobs_running_idx ON generation_jobs(status, updated_at) WHERE status = 'running'"
+        ]
+      },
+      {
+        id: 'generation_job_events',
+        cn: '生成任务 SSE 事件流表（多 Worker 补全）',
+        domain: 'ai',
+        x: 470, y: 1620,
+        desc: '持久化 SSE 递增事件流（stage/day_ready/done/error），解决 2 Uvicorn Worker 无 Redis 下 Last-Event-ID 断线重连回放与跨 Worker 推送问题。',
+        columns: [
+          { name: 'id', type: 'bigint', keys: ['PK'], constraints: ['IDENTITY'], note: '全局递增事件 ID（SSE Last-Event-ID）' },
+          { name: 'job_id', type: 'uuid', keys: ['FK'], constraints: ['NOT NULL', 'ON DELETE CASCADE'], note: '所属生成任务 ID' },
+          { name: 'event_type', type: 'text', keys: [], constraints: ["'stage'|'day_ready'|'done'|'error'"], note: 'SSE 事件类型' },
+          { name: 'payload', type: 'jsonb', keys: ['JB'], constraints: ['NOT NULL'], note: 'SSE 事件 JSONB 载荷' },
+          { name: 'created_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '事件产生时间（UTC）' }
+        ],
+        indexes: [
+          'INDEX generation_job_events_job_id_idx ON generation_job_events(job_id, id)'
+        ]
+      },
+      {
+        id: 'ai_calls',
+        cn: '大模型调用明细表',
+        domain: 'ai',
+        x: 910, y: 1180,
+        desc: '记录每次 LLM 调用的厂商、模型、提示词版本、Token 与耗时，关联 trip_id 覆盖追问改写成本核算。仅存元数据，不存原话全文。',
+        columns: [
+          { name: 'id', type: 'bigint', keys: ['PK'], constraints: ['IDENTITY'], note: '自增主键' },
+          { name: 'user_id', type: 'uuid', keys: ['FK'], constraints: ['ON DELETE SET NULL'], note: '归属用户（注销置空）' },
+          { name: 'trip_id', type: 'uuid', keys: ['FK'], constraints: ['ON DELETE SET NULL'], note: '关联行程 ID（汇总全周期成本）' },
+          { name: 'job_id', type: 'uuid', keys: ['FK'], constraints: ['ON DELETE SET NULL'], note: '关联生成任务' },
+          { name: 'kind', type: 'text', keys: [], constraints: ["'intent'|'outline'|'day'|'edit'"], note: '调用场景' },
+          { name: 'provider', type: 'text', keys: [], constraints: ['NOT NULL'], note: '厂商（qwen/deepseek/fake）' },
+          { name: 'model', type: 'text', keys: [], constraints: ['NOT NULL'], note: '具体模型名' },
+          { name: 'prompt_version', type: 'text', keys: [], constraints: ['NULLABLE'], note: '提示词版本' },
+          { name: 'input_tokens', type: 'integer', keys: [], constraints: ['CHECK >= 0'], note: '输入 Token 数' },
+          { name: 'output_tokens', type: 'integer', keys: [], constraints: ['CHECK >= 0'], note: '输出 Token 数' },
+          { name: 'latency_ms', type: 'integer', keys: [], constraints: ['CHECK >= 0'], note: '耗时（毫秒）' },
+          { name: 'retries', type: 'smallint', keys: [], constraints: ['DEFAULT 0'], note: '重试次数' },
+          { name: 'ok', type: 'boolean', keys: [], constraints: ['NOT NULL'], note: '是否成功' },
+          { name: 'error_code', type: 'text', keys: [], constraints: ['NULLABLE'], note: '失败错误码' },
+          { name: 'created_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '调用时间' }
+        ],
+        indexes: [
+          'INDEX ai_calls_created_idx ON ai_calls(created_at DESC)',
+          'INDEX ai_calls_job_idx ON ai_calls(job_id) WHERE job_id IS NOT NULL',
+          'INDEX ai_calls_trip_idx ON ai_calls(trip_id) WHERE trip_id IS NOT NULL',
+          'INDEX ai_calls_kind_model_idx ON ai_calls(kind, model, created_at DESC)'
+        ]
+      },
+      {
+        id: 'poi_cache',
+        cn: '高德 POI 缓存表（TTL 30天）',
+        domain: 'ai',
+        x: 1350, y: 1100,
+        desc: '缓存高德 Web 服务 API 地点校验结果（支持负缓存 found:false），降低外部调用成本与 QPS 压力。独立无外键。',
+        columns: [
+          { name: 'city', type: 'text', keys: ['PK'], constraints: ['NOT NULL'], note: '规整后城市名或编码' },
+          { name: 'query', type: 'text', keys: ['PK'], constraints: ['NOT NULL'], note: '归一化检索词' },
+          { name: 'payload', type: 'jsonb', keys: ['JB'], constraints: ['NOT NULL'], note: '高德 POI 标准结果 JSON' },
+          { name: 'expires_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '过期时间（写入 + 30天）' },
+          { name: 'created_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '写入时间' }
+        ],
+        indexes: [
+          'PRIMARY KEY (city, query)',
+          'INDEX poi_cache_expires_idx ON poi_cache(expires_at)'
+        ]
+      },
+      {
+        id: 'destination_media_cache',
+        cn: '目的地地标封面图缓存表',
+        domain: 'ai',
+        x: 1350, y: 1390,
+        desc: '缓存自托管双尺寸 WebP 封面图（960×360 大卡横幅 + 200×200 方形缩略图），覆盖精选热门库与高德 POI 实景图。',
+        columns: [
+          { name: 'query_key', type: 'text', keys: ['PK'], constraints: ['NOT NULL'], note: '归一化目的地键（如 大理/冲绳/京都）' },
+          { name: 'hero_url', type: 'text', keys: [], constraints: ['NOT NULL'], note: '960x360 大卡横幅图路径' },
+          { name: 'thumb_url', type: 'text', keys: [], constraints: ['NOT NULL'], note: '200x200 方形缩略图路径' },
+          { name: 'landmark_name', type: 'text', keys: [], constraints: ['NULLABLE'], note: '匹配到的代表地标名称' },
+          { name: 'source', type: 'text', keys: [], constraints: ["IN ('curated','amap')"], note: '图片来源（精选库 / 高德 POI）' },
+          { name: 'source_url', type: 'text', keys: [], constraints: ['NULLABLE'], note: '原始上游图片地址（运维溯源）' },
+          { name: 'expires_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '缓存过期时间（365/30 天）' },
+          { name: 'created_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '入库时间' }
+        ],
+        indexes: [
+          'PRIMARY KEY (query_key)',
+          'INDEX destination_media_cache_expires_idx ON destination_media_cache(expires_at)'
+        ]
+      },
+      {
+        id: 'usage_counters',
+        cn: '用户日限额计数表',
+        domain: 'quota',
+        x: 910, y: 1620,
+        desc: '纯 PG 原子 Upsert 实现每日限额：generate(5)、ai_edit(30)、intent(100)、asr(30)。超限返回 429 QUOTA_EXCEEDED。',
+        columns: [
+          { name: 'user_id', type: 'uuid', keys: ['PK', 'FK'], constraints: ['ON DELETE CASCADE'], note: '用户 ID' },
+          { name: 'day', type: 'date', keys: ['PK'], constraints: ['NOT NULL'], note: '业务自然日（UTC+8）' },
+          { name: 'kind', type: 'text', keys: ['PK'], constraints: ["'generate'|'ai_edit'|'intent'|'asr'"], note: '动作类别' },
+          { name: 'count', type: 'integer', keys: [], constraints: ['DEFAULT 0', 'CHECK >= 0'], note: '当日已用次数' },
+          { name: 'updated_at', type: 'timestamptz', keys: [], constraints: ['TRIGGER'], note: '最后更新时间' }
+        ],
+        indexes: [
+          'PRIMARY KEY (user_id, day, kind)',
+          'INDEX usage_counters_day_idx ON usage_counters(day)'
+        ]
+      },
+      {
+        id: 'events',
+        cn: '产品行为埋点表',
+        domain: 'quota',
+        x: 1350, y: 1760,
+        desc: '承接 POST /v1/events 批量上报（1–100条），统计北极星指标（trip_reopen）、转化漏斗与语音输入占比。',
+        columns: [
+          { name: 'id', type: 'bigint', keys: ['PK'], constraints: ['IDENTITY'], note: '自增主键' },
+          { name: 'user_id', type: 'uuid', keys: ['FK'], constraints: ['ON DELETE SET NULL'], note: '用户 ID（注销置空匿名化）' },
+          { name: 'name', type: 'text', keys: [], constraints: ['NOT NULL', 'len <= 100'], note: '事件名' },
+          { name: 'props', type: 'jsonb', keys: ['JB'], constraints: ["DEFAULT '{}'"], note: '事件属性（禁含敏感词/令牌）' },
+          { name: 'created_at', type: 'timestamptz', keys: [], constraints: ['NOT NULL'], note: '入库时间' }
+        ],
+        indexes: [
+          'INDEX events_name_created_idx ON events(name, created_at DESC)',
+          'INDEX events_user_created_idx ON events(user_id, created_at DESC) WHERE user_id IS NOT NULL'
+        ]
+      }
+    ];
+
+    const RELATIONS = [
+      { from: 'users', to: 'refresh_tokens', label: '1:N', onDelete: 'CASCADE' },
+      { from: 'users', to: 'user_preferences', label: '1:1', onDelete: 'CASCADE' },
+      { from: 'users', to: 'user_inspirations', label: '1:N', onDelete: 'CASCADE' },
+      { from: 'users', to: 'trips', label: '1:N', onDelete: 'CASCADE' },
+      { from: 'users', to: 'generation_jobs', label: '1:N', onDelete: 'CASCADE' },
+      { from: 'users', to: 'usage_counters', label: '1:N', onDelete: 'CASCADE' },
+      { from: 'users', to: 'ai_calls', label: '1:N', onDelete: 'SET NULL' },
+      { from: 'users', to: 'events', label: '1:N', onDelete: 'SET NULL' },
+      { from: 'trips', to: 'trip_days', label: '1:N', onDelete: 'CASCADE' },
+      { from: 'trips', to: 'generation_jobs', label: '1:N', onDelete: 'CASCADE' },
+      { from: 'trips', to: 'trip_edit_snapshots', label: '1:N', onDelete: 'CASCADE' },
+      { from: 'trips', to: 'ai_calls', label: '1:N', onDelete: 'SET NULL' },
+      { from: 'trip_days', to: 'trip_nodes', label: '1:N', onDelete: 'CASCADE' },
+      { from: 'trip_days', to: 'trip_edit_snapshots', label: '1:N', onDelete: 'CASCADE' },
+      { from: 'generation_jobs', to: 'generation_job_events', label: '1:N', onDelete: 'CASCADE' },
+      { from: 'generation_jobs', to: 'ai_calls', label: '1:N', onDelete: 'SET NULL' }
+    ];
+
+    const initialPositions = Object.fromEntries(TABLES.map(t => [t.id, { x: t.x, y: t.y }]));
+    const stage = document.getElementById('stage');
+    const svg = document.getElementById('relationsSvg');
+    const viewport = document.getElementById('viewport');
+    const cardEls = {};
+
+    let selectedId = 'trips';
+    let activeFilter = 'all';
+    let scale = 0.86;
+    let panX = 24;
+    let panY = 18;
+
+    function applyTransform() {
+      stage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      document.getElementById('zoomVal').textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function generateTableDDL(t) {
+      const esc = (s) => s.replace(/'/g, "''");
+      const cols = t.columns.map(c => {
+        const parts = [`  ${c.name.padEnd(18)} ${c.type === 'double' ? 'double precision' : c.type}`];
+        if (c.keys.includes('PK') && t.columns.filter(x => x.keys.includes('PK')).length === 1) {
+          parts.push('PRIMARY KEY');
+        }
+        if (c.constraints.length) {
+          parts.push(c.constraints.join(' '));
+        }
+        return parts.join(' ');
+      });
+      const pkCols = t.columns.filter(c => c.keys.includes('PK')).map(c => c.name);
+      if (pkCols.length > 1) {
+        cols.push(`  PRIMARY KEY (${pkCols.join(', ')})`);
+      }
+      const comments = [
+        `COMMENT ON TABLE ${t.id} IS '${esc(t.cn)}';`,
+        ...t.columns.map(c => `COMMENT ON COLUMN ${t.id}.${c.name} IS '${esc(c.note)}';`)
+      ];
+      const idxLines = t.indexes
+        .filter(i => i.startsWith('INDEX') || i.startsWith('UNIQUE INDEX'))
+        .map(i => `CREATE ${i};`);
+      return `CREATE TABLE ${t.id} (\n${cols.join(',\n')}\n);\n\n${comments.join('\n')}` +
+        (idxLines.length ? `\n\n${idxLines.join('\n')}` : '');
+    }
+
+    function renderCards() {
+      TABLES.forEach(t => {
+        const el = document.createElement('div');
+        el.className = 'table-card';
+        el.dataset.id = t.id;
+        el.dataset.domain = t.domain;
+        el.style.left = `${t.x}px`;
+        el.style.top = `${t.y}px`;
+
+        const colRows = t.columns.map(c => {
+          const badges = c.keys.map(k => {
+            const cls = k === 'PK' ? 'k-pk' : k === 'FK' ? 'k-fk' : k === 'UK' ? 'k-uk' : 'k-jb';
+            return `<span class="key-tag ${cls}">${k}</span>`;
+          }).join('');
+          return `
+            <div class="col-row" data-col="${c.name}" title="${c.note}">
+              <div class="col-top">
+                <div class="col-left">${badges}<span class="col-name">${c.name}</span></div>
+                <span class="col-type">${c.type}</span>
+              </div>
+              <div class="col-note">${c.note}</div>
+            </div>
+          `;
+        }).join('');
+
+        el.innerHTML = `
+          <div class="table-header">
+            <div>
+              <div class="table-name">${t.id}</div>
+              <div class="table-cn">${t.cn}</div>
+            </div>
+            <span class="table-badge">${t.columns.length} 列</span>
+          </div>
+          <div class="col-list">${colRows}</div>
+        `;
+
+        // Drag & Select handling
+        let dragStart = null;
+        let moved = false;
+        const header = el.querySelector('.table-header');
+
+        header.addEventListener('mousedown', (e) => {
+          e.stopPropagation();
+          dragStart = { mx: e.clientX, my: e.clientY, ox: t.x, oy: t.y };
+          moved = false;
+          el.classList.add('dragging');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!dragStart) return;
+          const dx = (e.clientX - dragStart.mx) / scale;
+          const dy = (e.clientY - dragStart.my) / scale;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+          t.x = Math.max(10, Math.round(dragStart.ox + dx));
+          t.y = Math.max(10, Math.round(dragStart.oy + dy));
+          el.style.left = `${t.x}px`;
+          el.style.top = `${t.y}px`;
+          renderRelations();
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (!dragStart) return;
+          el.classList.remove('dragging');
+          dragStart = null;
+        });
+
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!moved) selectTable(t.id);
+        });
+
+        stage.appendChild(el);
+        cardEls[t.id] = el;
+      });
+    }
+
+    function getAnchor(cardEl, targetEl) {
+      const a = { x: parseFloat(cardEl.style.left), y: parseFloat(cardEl.style.top), w: cardEl.offsetWidth, h: cardEl.offsetHeight };
+      const b = { x: parseFloat(targetEl.style.left), y: parseFloat(targetEl.style.top), w: targetEl.offsetWidth, h: targetEl.offsetHeight };
+      const acx = a.x + a.w / 2, acy = a.y + a.h / 2;
+      const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+      const dx = bcx - acx, dy = bcy - acy;
+
+      let p1, p2, c1, c2;
+      if (Math.abs(dx) > Math.abs(dy) * 0.7) {
+        if (dx > 0) {
+          p1 = { x: a.x + a.w, y: acy };
+          p2 = { x: b.x, y: bcy };
+        } else {
+          p1 = { x: a.x, y: acy };
+          p2 = { x: b.x + b.w, y: bcy };
+        }
+        const offset = Math.max(55, Math.abs(p2.x - p1.x) * 0.42);
+        c1 = { x: p1.x + (dx > 0 ? offset : -offset), y: p1.y };
+        c2 = { x: p2.x + (dx > 0 ? -offset : offset), y: p2.y };
+      } else {
+        if (dy > 0) {
+          p1 = { x: acx, y: a.y + a.h };
+          p2 = { x: bcx, y: b.y };
+        } else {
+          p1 = { x: acx, y: a.y };
+          p2 = { x: bcx, y: b.y + b.h };
+        }
+        const offset = Math.max(45, Math.abs(p2.y - p1.y) * 0.42);
+        c1 = { x: p1.x, y: p1.y + (dy > 0 ? offset : -offset) };
+        c2 = { x: p2.x, y: p2.y + (dy > 0 ? -offset : offset) };
+      }
+      return { p1, p2, c1, c2 };
+    }
+
+    function renderRelations() {
+      const defs = svg.querySelector('defs').outerHTML;
+      let html = defs;
+
+      RELATIONS.forEach((rel, idx) => {
+        const fromEl = cardEls[rel.from];
+        const toEl = cardEls[rel.to];
+        if (!fromEl || !toEl) return;
+
+        const { p1, p2, c1, c2 } = getAnchor(fromEl, toEl);
+        const isHi = selectedId && (rel.from === selectedId || rel.to === selectedId);
+        const isDim = (selectedId && !isHi) ||
+          (activeFilter !== 'all' &&
+            TABLES.find(t => t.id === rel.from).domain !== activeFilter &&
+            TABLES.find(t => t.id === rel.to).domain !== activeFilter);
+
+        const d = `M ${p1.x} ${p1.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${p2.x} ${p2.y}`;
+        const mx = 0.125 * p1.x + 0.375 * c1.x + 0.375 * c2.x + 0.125 * p2.x;
+        const my = 0.125 * p1.y + 0.375 * c1.y + 0.375 * c2.y + 0.125 * p2.y;
+        const cls = [
+          'rel-path',
+          rel.onDelete === 'SET NULL' ? 'set-null' : '',
+          isHi ? 'highlight' : '',
+          isDim ? 'dimmed' : ''
+        ].join(' ');
+        const gCls = ['rel-group', isHi ? 'highlight' : '', isDim ? 'dimmed' : ''].join(' ');
+        const marker = isHi ? 'url(#arrow-fk-hi)' : 'url(#arrow-fk)';
+
+        html += `
+          <g class="${gCls}" data-idx="${idx}">
+            <path class="${cls}" d="${d}" marker-end="${marker}" />
+            <rect class="rel-label-bg" x="${mx - 15}" y="${my - 9}" width="30" height="17" rx="5" />
+            <text class="rel-label-text" x="${mx}" y="${my + 3}" text-anchor="middle">${rel.label}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function updateHighlights() {
+      const connected = new Set();
+      if (selectedId) {
+        connected.add(selectedId);
+        RELATIONS.forEach(r => {
+          if (r.from === selectedId) connected.add(r.to);
+          if (r.to === selectedId) connected.add(r.from);
+        });
+      }
+
+      TABLES.forEach(t => {
+        const el = cardEls[t.id];
+        el.classList.remove('selected', 'connected', 'dimmed');
+        const filterMismatch = activeFilter !== 'all' && t.domain !== activeFilter;
+        if (t.id === selectedId) {
+          el.classList.add('selected');
+        } else if (selectedId && connected.has(t.id) && !filterMismatch) {
+          el.classList.add('connected');
+        } else if (selectedId || filterMismatch) {
+          el.classList.add('dimmed');
+        }
+      });
+
+      renderRelations();
+    }
+
+    function selectTable(id) {
+      selectedId = id;
+      updateHighlights();
+      renderInspector(TABLES.find(t => t.id === id));
+    }
+
+    function renderInspector(t) {
+      if (!t) return;
+      document.getElementById('insName').textContent = t.id;
+      const dom = DOMAIN_META[t.domain];
+      const domEl = document.getElementById('insDomain');
+      domEl.textContent = dom.label;
+      domEl.style.color = dom.color;
+      domEl.style.borderColor = dom.color;
+      document.getElementById('insDesc').textContent = t.desc;
+
+      const relsIn = RELATIONS.filter(r => r.to === t.id);
+      const relsOut = RELATIONS.filter(r => r.from === t.id);
+      const relHtml = [...relsIn.map(r => `<div class="idx-item">← <b>${r.from}</b> (${r.label}, ON DELETE ${r.onDelete})</div>`),
+                       ...relsOut.map(r => `<div class="idx-item">→ <b>${r.to}</b> (${r.label}, ON DELETE ${r.onDelete})</div>`)].join('') ||
+                      '<div class="idx-item" style="color:var(--ink-sub)">独立缓存表（无外键依赖）</div>';
+
+      const colsHtml = t.columns.map(c => `
+        <div class="detail-col">
+          <div class="detail-col-top">
+            <span class="detail-col-name">${c.name}</span>
+            <span class="detail-col-type">${c.type}</span>
+          </div>
+          <div class="detail-col-badges">
+            ${c.keys.map(k => `<span class="key-tag ${k === 'PK' ? 'k-pk' : k === 'FK' ? 'k-fk' : k === 'UK' ? 'k-uk' : 'k-jb'}">${k}</span>`).join('')}
+            ${c.constraints.map(s => `<span class="mini-chip">${s}</span>`).join('')}
+          </div>
+          <div class="detail-col-note">${c.note}</div>
+        </div>
+      `).join('');
+
+      const idxHtml = t.indexes.map(i => `<div class="idx-item">${i}</div>`).join('');
+      const ddl = generateTableDDL(t);
+
+      document.getElementById('insBody').innerHTML = `
+        <div class="sec-title">外键关联 (${relsIn.length + relsOut.length})</div>
+        ${relHtml}
+        <div class="sec-title">索引与唯一约束 (${t.indexes.length})</div>
+        ${idxHtml}
+        <div class="sec-title">字段明细 (${t.columns.length})</div>
+        ${colsHtml}
+        <div class="sec-title">
+          <span>PostgreSQL 16 DDL</span>
+          <button class="btn" style="height:24px;font-size:11px;" id="copySingleDdl">复制 SQL</button>
+        </div>
+        <pre class="ddl-box">${ddl.replace(/</g, '&lt;')}</pre>
+      `;
+
+      document.getElementById('copySingleDdl').addEventListener('click', () => {
+        navigator.clipboard.writeText(ddl);
+        document.getElementById('copySingleDdl').textContent = '已复制 ✓';
+        setTimeout(() => { document.getElementById('copySingleDdl').textContent = '复制 SQL'; }, 1400);
+      });
+    }
+
+    // Pan & Zoom
+    let panStart = null;
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.table-card')) return;
+      panStart = { mx: e.clientX, my: e.clientY, ox: panX, oy: panY };
+      viewport.classList.add('panning');
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!panStart) return;
+      panX = panStart.ox + (e.clientX - panStart.mx);
+      panY = panStart.oy + (e.clientY - panStart.my);
+      applyTransform();
+    });
+    window.addEventListener('mouseup', () => {
+      panStart = null;
+      viewport.classList.remove('panning');
+    });
+    viewport.addEventListener('click', () => {
+      if (selectedId) {
+        selectedId = null;
+        updateHighlights();
+      }
+    });
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? -0.06 : 0.06;
+      scale = Math.min(1.4, Math.max(0.45, +(scale + delta).toFixed(2)));
+      applyTransform();
+    }, { passive: false });
+
+    document.getElementById('zoomInBtn').addEventListener('click', () => {
+      scale = Math.min(1.4, +(scale + 0.1).toFixed(2));
+      applyTransform();
+    });
+    document.getElementById('zoomOutBtn').addEventListener('click', () => {
+      scale = Math.max(0.45, +(scale - 0.1).toFixed(2));
+      applyTransform();
+    });
+
+    // Domain filters
+    document.getElementById('domainFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      document.querySelectorAll('#domainFilters .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      selectedId = null;
+      updateHighlights();
+    });
+
+    // Search
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('.col-row').forEach(r => r.classList.remove('match'));
+      if (!q) {
+        updateHighlights();
+        return;
+      }
+      let firstHit = null;
+      TABLES.forEach(t => {
+        const el = cardEls[t.id];
+        const tableMatch = t.id.includes(q) || t.cn.toLowerCase().includes(q);
+        let colMatch = false;
+        t.columns.forEach(c => {
+          if (c.name.includes(q) || c.note.toLowerCase().includes(q)) {
+            colMatch = true;
+            el.querySelector(`.col-row[data-col="${c.name}"]`)?.classList.add('match');
+          }
+        });
+        if (tableMatch || colMatch) {
+          el.classList.remove('dimmed');
+          if (!firstHit) firstHit = t.id;
+        } else {
+          el.classList.add('dimmed');
+        }
+      });
+      if (firstHit) renderInspector(TABLES.find(t => t.id === firstHit));
+    });
+
+    // Reset & Copy All
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      TABLES.forEach(t => {
+        t.x = initialPositions[t.id].x;
+        t.y = initialPositions[t.id].y;
+        cardEls[t.id].style.left = `${t.x}px`;
+        cardEls[t.id].style.top = `${t.y}px`;
+      });
+      scale = 0.86; panX = 24; panY = 18;
+      applyTransform();
+      renderRelations();
+    });
+
+    document.getElementById('copyAllBtn').addEventListener('click', () => {
+      const allDdl = TABLES.map(generateTableDDL).join('\n\n');
+      navigator.clipboard.writeText(allDdl);
+      const btn = document.getElementById('copyAllBtn');
+      btn.textContent = '已复制全部 DDL ✓';
+      setTimeout(() => { btn.textContent = '复制完整 DDL'; }, 1600);
+    });
+
+    // Init
+    renderCards();
+    applyTransform();
+    selectTable('trips');
+  </script>
+</body>
+</html>

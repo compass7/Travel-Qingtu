@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>晴途 QingTu · 移动端模拟器调试工作台</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #162033;
+      --panel-hover: #1e2c44;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --primary: #38a3f1;
+      --primary-bg: rgba(56, 163, 241, 0.16);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: radial-gradient(circle at 20% 0%, #172540 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      overflow: hidden;
+    }
+
+    /* DevTools Top Bar */
+    .devtools-bar {
+      height: 54px;
+      padding: 0 16px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      box-shadow: 0 4px 12px rgba(56, 163, 241, 0.35);
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    select, .tool-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    select:hover, .tool-btn:hover {
+      background: var(--panel-hover);
+      border-color: rgba(56, 163, 241, 0.45);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--panel);
+      padding: 2px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      height: 26px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Route Bar */
+    .route-bar {
+      height: 40px;
+      padding: 0 16px;
+      background: rgba(22, 32, 51, 0.72);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow-x: auto;
+    }
+
+    .route-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .route-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .route-pill {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .route-pill:hover {
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .route-pill.active {
+      background: var(--primary-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .dot.ok { background: var(--green); box-shadow: 0 0 8px rgba(52, 211, 153, 0.65); }
+    .dot.err { background: var(--red); }
+
+    .status-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .status-link:hover { text-decoration: underline; }
+
+    /* Main Stage */
+    .stage {
+      height: calc(100vh - 94px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      padding: 18px 24px;
+      overflow: auto;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .pane.hidden { display: none; }
+
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 420px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .pane-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .pane-tag {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .pane-tag.live { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .pane-tag.proto { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+
+    .scale-box {
+      transform-origin: top center;
+      transition: transform 0.18s ease;
+    }
+
+    /* Realistic iPhone Simulator Frame */
+    .phone-frame {
+      position: relative;
+      padding: 12px;
+      border-radius: 50px;
+      background: linear-gradient(145deg, #2b3549 0%, #141b29 52%, #0c111c 100%);
+      box-shadow:
+        0 28px 70px -18px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+        0 0 0 2px rgba(0, 0, 0, 0.55);
+    }
+
+    .phone-viewport {
+      position: relative;
+      width: 390px;
+      height: 844px;
+      border-radius: 38px;
+      overflow: hidden;
+      background: #f5f9fc;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Simulated iOS Status Bar for Flutter Web */
+    .sim-statusbar {
+      height: 44px;
+      padding: 0 24px;
+      background: #f5f9fc;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 5;
+    }
+
+    .sim-island {
+      width: 112px;
+      height: 28px;
+      border-radius: 16px;
+      background: #0b0f17;
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      transform: translateX(-50%);
+    }
+
+    .sim-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .iframe-wrap {
+      flex: 1;
+      width: 100%;
+      position: relative;
+      background: #f5f9fc;
+    }
+
+    .sim-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #f5f9fc;
+    }
+
+    .sim-home-bar {
+      height: 20px;
+      background: #f5f9fc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sim-home-bar::after {
+      content: "";
+      width: 132px;
+      height: 4.5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.28);
+    }
+
+    .proto-viewport {
+      position: relative;
+      width: 390px;
+      height: 844px;
+      border-radius: 38px;
+      overflow: hidden;
+      background: #f5f9fc;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .mini-btn:hover { color: #fff; border-color: var(--primary); }
+  </style>
+</head>
+<body>
+  <!-- DevTools Header -->
+  <header class="devtools-bar">
+    <div class="brand">
+      <img src="logo-bird.svg" alt="晴途 Logo" />
+      <span class="brand-title">晴途 QingTu · 模拟器调试工作台</span>
+      <span class="brand-badge">390×844 DevTools</span>
+    </div>
+
+    <div class="toolbar-group">
+      <div class="segmented" role="tablist" aria-label="视图模式">
+        <button class="seg-btn active" data-view="compare">双屏对比 (真应用 vs 原型)</button>
+        <button class="seg-btn" data-view="flutter">单机真应用 (Flutter)</button>
+        <button class="seg-btn" data-view="proto">单机静态原型</button>
+      </div>
+
+      <select id="deviceSelect" title="选择手机机型">
+        <option value="390x844" selected>iPhone 15 Pro (390×844)</option>
+        <option value="375x667">iPhone SE (375×667)</option>
+        <option value="430x932">iPhone 16 Pro Max (430×932)</option>
+        <option value="412x915">Pixel 8 (412×915)</option>
+      </select>
+
+      <select id="zoomSelect" title="缩放比例">
+        <option value="auto" selected>缩放：自适应</option>
+        <option value="1">缩放：100%</option>
+        <option value="0.9">缩放：90%</option>
+        <option value="0.82">缩放：82%</option>
+        <option value="0.72">缩放：72%</option>
+      </select>
+
+      <button class="tool-btn" id="reloadFlutterBtn" title="刷新左侧 Flutter 真应用">↻ 刷新应用</button>
+    </div>
+  </header>
+
+  <!-- Quick Route Jumper + Live Service Health -->
+  <div class="route-bar">
+    <div class="route-pills" id="routePills">
+      <span class="route-label">快捷切页（双屏同步）：</span>
+      <button class="route-pill active" data-flutter="/splash?demo=1" data-proto="splash" title="双屏同步预览 00 首次进入开屏动效（点击可重播）">00 开屏动效</button>
+      <button class="route-pill" data-flutter="/login" data-proto="login" title="双屏同步预览 01 账号登录页（手机号/微信/Apple/游客）">01 登录页</button>
+      <button class="route-pill" data-flutter="/welcome" data-proto="welcome">02 欢迎页</button>
+      <button class="route-pill" data-flutter="/" data-proto="home">03 首页</button>
+      <button class="route-pill" data-flutter="/assistant/chat" data-proto="chat">04 文字AI</button>
+      <button class="route-pill" data-flutter="/assistant/voice" data-proto="voice">05 语音AI</button>
+      <button class="route-pill" data-flutter="/assistant/confirm" data-proto="confirm">06 需求确认</button>
+      <button class="route-pill" data-flutter="/generate/preview" data-proto="generating" title="双屏同步预览 07 智能规划">07 生成页</button>
+      <button class="route-pill" data-flutter="/trips/latest" data-proto="detail" title="双屏同步预览 08 行程详情（自动加载最新真实行程）">08 详情页</button>
+      <button class="route-pill" data-flutter="/trips/latest/overview" data-proto="overview" title="双屏同步预览 09 路线预算（自动加载最新真实行程）">09 预算页</button>
+      <button class="route-pill" data-flutter="/profile" data-proto="profile" title="双屏同步预览 10 我的（个人中心、偏好与隐私注销）">10 我的</button>
+    </div>
+
+    <div class="status-strip">
+      <span class="status-dot"><span class="dot" id="apiDot"></span><span id="apiStatus">检测后端…</span></span>
+      <span class="status-dot"><span class="dot" id="flutterDot"></span><span id="flutterStatus">检测 Flutter…</span></span>
+      <a class="status-link" href="http://127.0.0.1:8000/docs" target="_blank">Swagger API</a>
+      <a class="status-link" href="./database-schema.html" target="_blank">数据库 ER 图</a>
+    </div>
+  </div>
+
+  <!-- Main Dual-Phone Stage -->
+  <main class="stage" id="stage">
+    <!-- Left Pane: Live Flutter App -->
+    <section class="pane" id="flutterPane">
+      <div class="pane-header">
+        <span class="pane-title">
+          <span class="pane-tag live">LIVE</span>
+          真实 Flutter 应用（千问 + 高德）
+        </span>
+        <button class="mini-btn" id="openFlutterTab">新标签打开 ↗</button>
+      </div>
+      <div class="scale-box" id="flutterScaleBox">
+        <div class="phone-frame">
+          <div class="phone-viewport" id="flutterViewport">
+            <div class="sim-statusbar">
+              <span>9:41</span>
+              <div class="sim-island"></div>
+              <div class="sim-icons">
+                <svg width="15" height="10" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+                <svg width="22" height="10" viewBox="0 0 25 12" fill="none"><rect x="0.8" y="1" width="20.4" height="10" rx="3" stroke="currentColor" stroke-width="1.4"/><rect x="2.8" y="3" width="15" height="6" rx="1.5" fill="currentColor"/><path d="M23 4.2v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+            <div class="iframe-wrap">
+              <iframe
+                id="flutterFrame"
+                class="sim-iframe"
+                src="http://127.0.0.1:8888/#/splash?demo=1"
+                allow="microphone; clipboard-read; clipboard-write"
+              ></iframe>
+            </div>
+            <div class="sim-home-bar"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Pane: Visual Reference Prototype -->
+    <section class="pane" id="protoPane">
+      <div class="pane-header">
+        <span class="pane-title">
+          <span class="pane-tag proto">SPEC</span>
+          静态视觉参考原型（index.html）
+        </span>
+        <button class="mini-btn" id="openProtoTab">11页展示墙 ↗</button>
+      </div>
+      <div class="scale-box" id="protoScaleBox">
+        <div class="phone-frame">
+          <div class="proto-viewport" id="protoViewport">
+            <iframe
+              id="protoFrame"
+              class="sim-iframe"
+              src="./index.html?v=5"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const FLUTTER_ORIGIN = "http://127.0.0.1:8888";
+    const API_HEALTH_URL = "http://127.0.0.1:8000/v1/healthz";
+
+    const flutterPane = document.getElementById("flutterPane");
+    const protoPane = document.getElementById("protoPane");
+    const flutterFrame = document.getElementById("flutterFrame");
+    const protoFrame = document.getElementById("protoFrame");
+    const flutterViewport = document.getElementById("flutterViewport");
+    const protoViewport = document.getElementById("protoViewport");
+    const flutterScaleBox = document.getElementById("flutterScaleBox");
+    const protoScaleBox = document.getElementById("protoScaleBox");
+    const deviceSelect = document.getElementById("deviceSelect");
+    const zoomSelect = document.getElementById("zoomSelect");
+
+    let currentProtoScreen = "splash";
+
+    // Cleanly embed index.html in pure single-phone mode (same-origin 127.0.0.1:8765)
+    function configurePrototypeFrame() {
+      try {
+        const doc = protoFrame.contentDocument;
+        if (!doc) return;
+        if (!doc.getElementById("workbench-embed-style")) {
+          const style = doc.createElement("style");
+          style.id = "workbench-embed-style";
+          style.textContent = `
+            .studio-bar { display: none !important; }
+            html, body {
+              margin: 0 !important;
+              padding: 0 !important;
+              background: #f5f9fc !important;
+              overflow: hidden !important;
+              height: 100% !important;
+              width: 100% !important;
+            }
+            .studio-stage {
+              padding: 0 !important;
+              margin: 0 !important;
+              min-height: 100% !important;
+              height: 100% !important;
+            }
+            .prototype-wrap {
+              padding: 0 !important;
+              margin: 0 !important;
+              min-height: 100% !important;
+              height: 100% !important;
+              align-items: stretch !important;
+              justify-content: stretch !important;
+            }
+            .phone-bezel {
+              padding: 0 !important;
+              margin: 0 !important;
+              border-radius: 0 !important;
+              background: transparent !important;
+              box-shadow: none !important;
+              width: 100% !important;
+              height: 100% !important;
+            }
+            .phone-screen {
+              width: 100% !important;
+              height: 100% !important;
+              border-radius: 0 !important;
+            }
+          `;
+          doc.head.appendChild(style);
+        }
+        const protoModeBtn = doc.querySelector('.segmented-btn[data-mode="prototype"]');
+        if (protoModeBtn) protoModeBtn.click();
+        jumpProtoScreen(currentProtoScreen);
+      } catch (err) {
+        console.warn("Prototype embed sync warning:", err);
+      }
+    }
+
+    function jumpProtoScreen(screenName) {
+      currentProtoScreen = screenName;
+      try {
+        const doc = protoFrame.contentDocument;
+        if (!doc) return;
+        const btn = doc.querySelector(`.jump-btn[data-screen="${screenName}"]`);
+        if (btn) btn.click();
+      } catch (_) {}
+    }
+
+    protoFrame.addEventListener("load", () => {
+      setTimeout(configurePrototypeFrame, 80);
+    });
+
+    // Apply device size & responsive scale
+    function applyLayout() {
+      const [w, h] = deviceSelect.value.split("x").map(Number);
+      flutterViewport.style.width = `${w}px`;
+      flutterViewport.style.height = `${h}px`;
+      protoViewport.style.width = `${w}px`;
+      protoViewport.style.height = `${h}px`;
+
+      const stage = document.getElementById("stage");
+      const availH = stage.clientHeight - 76;
+      const frameH = h + 24;
+      let scale = zoomSelect.value === "auto"
+        ? Math.min(1, Math.max(0.58, availH / frameH))
+        : parseFloat(zoomSelect.value);
+
+      [flutterScaleBox, protoScaleBox].forEach((box) => {
+        box.style.transform = `scale(${scale.toFixed(3)})`;
+        box.style.height = `${Math.round(frameH * scale)}px`;
+        box.style.width = `${Math.round((w + 24) * scale)}px`;
+        box.style.display = "flex";
+        box.style.justifyContent = "center";
+      });
+    }
+
+    deviceSelect.addEventListener("change", applyLayout);
+    zoomSelect.addEventListener("change", applyLayout);
+    window.addEventListener("resize", applyLayout);
+
+    // View mode segmented buttons
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.dataset.view;
+        flutterPane.classList.toggle("hidden", mode === "proto");
+        protoPane.classList.toggle("hidden", mode === "flutter");
+        applyLayout();
+      });
+    });
+
+    // Quick route jumper
+    document.querySelectorAll(".route-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".route-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        const flutterRoute = pill.dataset.flutter;
+        const protoScreen = pill.dataset.proto;
+        if (protoScreen) jumpProtoScreen(protoScreen);
+        if (flutterRoute) {
+          if (flutterRoute.startsWith("/splash")) {
+            flutterFrame.src = `${FLUTTER_ORIGIN}/?t=${Date.now()}#${flutterRoute}`;
+          } else {
+            flutterFrame.src = `${FLUTTER_ORIGIN}/#${flutterRoute}`;
+          }
+        }
+      });
+    });
+
+    document.getElementById("reloadFlutterBtn").addEventListener("click", () => {
+      const active = document.querySelector(".route-pill.active");
+      const route = active?.dataset.flutter || "/splash";
+      flutterFrame.src = `${FLUTTER_ORIGIN}/?t=${Date.now()}#${route}`;
+    });
+
+    document.getElementById("openFlutterTab").addEventListener("click", () => {
+      window.open(FLUTTER_ORIGIN, "_blank");
+    });
+    document.getElementById("openProtoTab").addEventListener("click", () => {
+      window.open("./index.html?v=5", "_blank");
+    });
+
+    // Live health polling
+    async function pollHealth() {
+      const apiDot = document.getElementById("apiDot");
+      const apiStatus = document.getElementById("apiStatus");
+      const flutterDot = document.getElementById("flutterDot");
+      const flutterStatus = document.getElementById("flutterStatus");
+
+      try {
+        const res = await fetch(API_HEALTH_URL, { cache: "no-store" });
+        if (res.ok) {
+          apiDot.className = "dot ok";
+          apiStatus.textContent = "后端在线 (千问+高德)";
+        } else {
+          apiDot.className = "dot err";
+          apiStatus.textContent = "后端异常";
+        }
+      } catch {
+        apiDot.className = "dot err";
+        apiStatus.textContent = "后端离线";
+      }
+
+      try {
+        await fetch(FLUTTER_ORIGIN, { mode: "no-cors", cache: "no-store" });
+        flutterDot.className = "dot ok";
+        flutterStatus.textContent = "Flutter Web 就绪";
+      } catch {
+        flutterDot.className = "dot err";
+        flutterStatus.textContent = "Flutter 启动中…";
+      }
+    }
+
+    applyLayout();
+    pollHealth();
+    setInterval(pollHealth, 8000);
+  </script>
+</body>
+</html>
